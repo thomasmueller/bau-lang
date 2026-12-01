@@ -61,6 +61,37 @@ public class Switch implements Statement {
     }
 
     @Override
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append("switch ");
+        buff.append(expression.format()).append("\n");
+        for (int i = 0; i < cases.size(); i++) {
+            Statement.indent(buff, indent);
+            buff.append("case ");
+            ArrayList<Expression> l = cases.get(i);
+            for (int j = 0; j < l.size(); j++) {
+                if (j > 0) {
+                    buff.append(", ");
+                }
+                buff.append(l.get(j).format());
+            }
+            buff.append("\n");
+            ArrayList<Statement> ls = lists.get(i);
+            for (int j = 0; j < ls.size(); j++) {
+                buff.append(ls.get(j).format(indent + 4));
+            }
+        }
+        if (elseList != null && !elseList.isEmpty()) {
+            buff.append("else\n");
+            for (Statement s : elseList) {
+                buff.append(s.format(indent + 4));
+            }
+        }
+        return buff.toString();
+    }
+
+    @Override
     public String format() {
         StringBuilder buff = new StringBuilder();
         buff.append("switch ");

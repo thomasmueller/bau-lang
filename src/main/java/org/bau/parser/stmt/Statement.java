@@ -26,14 +26,55 @@ public interface Statement {
         TIMEOUT
     }
 
+    public static void indentLongLine(StringBuilder buff) {
+        indent(buff, 4);
+    }
+
+    public static void indent(StringBuilder buff, int indent) {
+        for (int i = 0; i < indent; i++) {
+            buff.append(' ');
+        }
+    }
+
+    public static void indent(StringBuilder buff, int indent, String content) {
+        for (int i = 0; i < indent; i++) {
+            buff.append(' ');
+        }
+        buff.append(indentSimple(content, indent));
+    }
+
+    public static String indentSimple(String s, int indent) {
+        if (s.isEmpty()) {
+            return s;
+        }
+        boolean nl = s.endsWith("\n");
+        StringBuilder buff = new StringBuilder();
+        for (int i = 0; i < indent; i++) {
+            buff.append(' ');
+        }
+        String in = buff.toString();
+        s = s.replace("\n", "\n" + in);
+        if (nl) {
+            s += "\n";
+        }
+        return "    " + s;
+    }
+
     public static String indent(String s) {
         if (s.isEmpty()) {
             return s;
         }
         boolean nl = s.endsWith("\n");
+
+        if (s.indexOf("#includ") >= 0) {
+            int tes;
+            System.out.println("??");
+        }
+
         String[] lines = s.split("\n");
         StringBuilder buff = new StringBuilder();
         boolean blockComment = false;
+        boolean inStringLiteral = false;
         for (int i = 0; i < lines.length; i++) {
             if (i > 0) {
                 buff.append("\n");
@@ -43,7 +84,14 @@ public interface Statement {
             int todoMatchingBlockComments;
             // we have to match the number of opening # with the number of closing #
 
-            if (blockComment) {
+            if (inStringLiteral) {
+                // regular line
+                buff.append("    ");
+                buff.append(l);
+                if (l.trim().startsWith("`")) {
+                    inStringLiteral = false;
+                }
+            } else if (blockComment) {
                 // comments retain the indentation
                 buff.append(l);
                 if (l.trim().endsWith("##")) {
@@ -90,6 +138,8 @@ public interface Statement {
 
     String format();
 
+    String format(int indent);
+
     default void setBounds(Solver solver, int depth, boolean loop) {
 
     }
@@ -129,4 +179,5 @@ public interface Statement {
     }
 
     void resolveTypesForStatement(FunctionContext context);
+
 }

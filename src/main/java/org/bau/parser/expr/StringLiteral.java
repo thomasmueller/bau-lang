@@ -147,7 +147,7 @@ public class StringLiteral implements Expression {
         }
         String s = buff.toString();
         if (multiline) {
-            s = Statement.indent(s).trim();
+            s = Statement.indentSimple(s, 4).trim();
         }
         return s;
     }

@@ -88,6 +88,12 @@ public class Comment implements Statement, Section {
     }
 
     @Override
+    public String format(int indent) {
+        // ignore the indentation
+        return formatSource();
+    }
+
+    @Override
     public String formatSource() {
         StringBuilder buff = new StringBuilder();
         for (String c : list) {

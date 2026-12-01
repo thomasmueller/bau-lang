@@ -40,6 +40,11 @@ public class EmptyLine implements Statement, Section {
     }
 
     @Override
+    public String format(int indent) {
+        return "\n";
+    }
+
+    @Override
     public String format() {
         return "\n";
     }

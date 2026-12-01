@@ -135,6 +135,33 @@ public class If implements Statement {
         return buff.toString();
     }
 
+    @Override
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append("if ");
+        buff.append(condition.format()).append("\n");
+        for (Statement s : thenList) {
+            buff.append(s.format(indent + 4));
+        }
+        if (elseList != null) {
+            if (elif) {
+                if (elseList.size() != 1) {
+                    throw new AssertionError();
+                }
+                Statement elif = elseList.get(0);
+                // el + if = elif
+                buff.append("el" + elif.format());
+            } else {
+                buff.append("else\n");
+                for (Statement s : elseList) {
+                    buff.append(s.format(indent + 4));
+                }
+            }
+        }
+        return buff.toString();
+    }
+
     public String format() {
         StringBuilder buff = new StringBuilder();
         buff.append("if ");

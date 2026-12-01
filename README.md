@@ -6,6 +6,7 @@ Try it in the <a href="https://thomasmueller.github.io/bau-lang/">Playground</a>
 
 ## News
 
+* 2026-12-01: Work on multithreading support has started.
 * 2026-08-26: Intitialization of a list of variables (`a, b := 0`) is no longer supported, to simplify the parser, and because it prevents `a, b = b, a`.
 * 2026-08-21: <a href="https://thomasmueller.github.io/bau-lang/chess.html">Chess ported to Javascript</a>.
 * 2026-06-24: Modules can have initialization code. Cycles in the imports are detected and disallowed.
@@ -640,3 +641,24 @@ of the required traits.
 Types can implement multiple traits, 
 and multiple types can implement the same trait.
 
+### Executing C Code
+
+The `native` function allows to execute C code. 
+This is commonly called a Foreign Function Interface (FFI).
+C code must be provided as a string literal.
+`#include` directives must appear at the top if they are needed.
+
+The interpreter skips such calls, 
+so an alternative should be provided if possible.
+The following causes the execution to stop:
+in compiled code, the `exit` function from `stdlib` is called,
+and in interpreted code (where native function call is skipped),
+the endless recursion stops execution due to stack overflow.
+
+    fun exit(code int)
+        native(``
+            #include <stdlib.h>
+            exit(code);
+            ``)
+        # recursive call causes stack overflow
+        exit(code)

@@ -56,6 +56,11 @@ public class PhiBlock implements Statement {
     }
 
     @Override
+    public String format(int indent) {
+        return "";
+    }
+
+    @Override
     public String format() {
         return "";
     }

@@ -84,6 +84,18 @@ public class Continue implements Statement {
         return condition != null ? "continue " + condition.format() + "\n" : "continue\n";
     }
 
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append("continue");
+        if (condition != null) {
+            buff.append(' ');
+            buff.append(condition.format());
+        }
+        buff.append('\n');
+        return buff.toString();
+    }
+
     @Override
     public void used(Program program) {
         if (condition != null) {

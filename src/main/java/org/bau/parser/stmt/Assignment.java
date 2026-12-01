@@ -236,6 +236,30 @@ public class Assignment implements Statement {
         return buff.toString();
     }
 
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append(leftValue.format());
+        if (isConstant) {
+            buff.append(" : ");
+        } else if (initial) {
+            buff.append(" := ");
+        } else if (modify != null) {
+            buff.append(' ');
+            buff.append(modify);
+            buff.append("= ");
+        } else {
+            buff.append(" = ");
+        }
+        buff.append(value.format());
+        if (upperBound != null) {
+            buff.append(" .. ");
+            buff.append(upperBound.format());
+        }
+        buff.append("\n");
+        return buff.toString();
+    }
+
     public String format() {
         StringBuilder buff = new StringBuilder();
         buff.append(leftValue.format());

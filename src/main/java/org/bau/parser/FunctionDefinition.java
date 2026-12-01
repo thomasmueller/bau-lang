@@ -379,9 +379,9 @@ public class FunctionDefinition implements Section {
         }
         for (Statement s : list) {
             if (!topLevel) {
-                buff.append(Statement.indent(s.format()));
+                buff.append(s.format(4));
             } else {
-                buff.append(s.format());
+                buff.append(s.format(0));
             }
         }
         return buff.toString().trim() + "\n";

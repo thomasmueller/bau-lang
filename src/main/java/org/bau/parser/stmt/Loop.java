@@ -119,6 +119,25 @@ public class Loop implements Statement {
         return buff.toString();
     }
 
+    @Override
+    public String format(int indent) {
+        // TODO this is not correct if continue is used
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append("loop");
+        if (!endless) {
+            buff.append(" " + condition.format());
+        }
+        buff.append("\n");
+        for (Statement s : list) {
+            buff.append(s.format(indent + 4));
+        }
+        for (Statement s : listContinue) {
+            buff.append(s.format(indent + 4));
+        }
+        return buff.toString();
+    }
+
     public String format() {
         // TODO this is not correct if continue is used
         StringBuilder buff = new StringBuilder();
@@ -127,10 +146,10 @@ public class Loop implements Statement {
             buff.append(" " + condition.format());
         }
         buff.append("\n");
-        for(Statement s : list) {
+        for (Statement s : list) {
             buff.append(Statement.indent(s.format()));
         }
-        for(Statement s : listContinue) {
+        for (Statement s : listContinue) {
             buff.append(Statement.indent(s.format()));
         }
         return buff.toString();

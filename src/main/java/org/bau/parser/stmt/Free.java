@@ -169,6 +169,11 @@ public class Free implements Statement {
     }
 
     @Override
+    public String format(int indent) {
+        throw new IllegalStateException();
+    }
+
+    @Override
     public void used(Program program) {
         var.type().used(program);
     }

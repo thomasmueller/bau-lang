@@ -369,6 +369,47 @@ public class Call implements Statement, Expression, LeftValue {
         return buff.toString();
     }
 
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        if (on != null) {
+            buff.append(on.format()).append(".");
+        }
+        if (newlineAfterDot) {
+            buff.append("\n");
+            Statement.indentLongLine(buff);
+        }
+        if (def != null) {
+            buff.append(def.getFullName().name);
+        } else {
+            buff.append(name);
+        }
+        buff.append('(');
+        for (int i = 0; i < args.size(); i++) {
+            if (i > 0) {
+                if (commas.isEmpty()) {
+                    buff.append(", ");
+                } else {
+                    if (commas.get(i)) {
+                        buff.append(",");
+                    }
+                    if (newlines.get(i)) {
+                        buff.append("\n");
+                        Statement.indentLongLine(buff);
+                    } else {
+                        buff.append(" ");
+                    }
+                }
+            }
+            buff.append(args.get(i).format());
+        }
+        buff.append(")");
+        if (statement) {
+            buff.append('\n');
+        }
+        return buff.toString();
+    }
+
     public String format() {
         StringBuilder buff = new StringBuilder();
         if (on != null) {

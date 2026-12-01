@@ -80,6 +80,18 @@ public class Break implements Statement {
         return buff.toString();
     }
 
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append("break");
+        if (condition != null) {
+            buff.append(' ');
+            buff.append(condition.format());
+        }
+        buff.append('\n');
+        return buff.toString();
+    }
+
     public String format() {
         return condition != null ? "break " + condition.format() + "\n" : "break\n";
     }

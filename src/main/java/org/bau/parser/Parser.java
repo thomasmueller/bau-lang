@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.bau.parser.Parser2.TokenType;
 import org.bau.parser.expr.ArrayAccess;
 import org.bau.parser.expr.ArrayConstant;
 import org.bau.parser.expr.Borrow;
@@ -50,7 +51,7 @@ import org.bau.std.Std;
 
 public class Parser {
 
-    private static final boolean TEST_PARSER_2 = false;
+    private static final boolean TEST_PARSER_2 = true;
 
     enum TokenType {
         END,
@@ -1566,6 +1567,9 @@ public class Parser {
                 String identifier = identifierList.get(0);
                 if ("native".equals(identifier)) {
                     String s = token.trim();
+                    if (type != TokenType.STRING) {
+                        syntaxError("Native function call requires a string literal");
+                    }
                     read();
                     if (!matchOp(")")) {
                         syntaxError("Expected ')'");
@@ -1581,7 +1585,7 @@ public class Parser {
                         s = s.substring(index + 1).trim();
                     }
                     readEndOfStatement();
-                    target.add(new NativeCode(s + "\n"));
+                    target.add(new NativeCode(StringLiteral.newStringLiteral(s, false)));
                     return;
                 }
                 if (m == null || m.isEmpty()) {

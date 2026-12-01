@@ -52,11 +52,22 @@ public class For implements Statement {
         throw new IllegalStateException();
     }
 
+    @Override
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append("for " + variable + " := " + generator.format() + "\n");
+        for (Statement s : list) {
+            buff.append(s.format(indent + 4));
+        }
+        return buff.toString();
+    }
+
     public String format() {
         // TODO this is not correct if continue is used
         StringBuilder buff = new StringBuilder();
         buff.append("for " + variable + " := " + generator.format() + "\n");
-        for(Statement s : list) {
+        for (Statement s : list) {
             buff.append(Statement.indent(s.format()));
         }
         return buff.toString();

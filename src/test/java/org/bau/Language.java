@@ -7,13 +7,24 @@ https://github.com/NicoNex/tau
 
 https://sneklang.org/doc/snek.html
 
-maybe support bracet, and compact closing-brace (still no semicolons)
+maybe support braces, and compact closing-brace (still no semicolons)
+
+Partial Operator Precedence
+https://news.ycombinator.com/item?id=50340195
 
 chess simplifications: look at "nibble chess":
 https://github.com/maksimKorzh/nibble-chess
 
 ModuleTest.circularImport
 disallow circular imports at compile time?
+
+division by constant
+A faster way to compute signed 64-bit floor division by constants
+https://news.ycombinator.com/item?id=50256409
+https://www.benjoffe.com/fast-floordiv
+
+A faster way to convert a timestamp ➜ Hour, Min, Sec
+https://www.benjoffe.com/fast-time-of-day
 
 https://github.com/Wyzer-Lang/wyzer
 easy memory safety without tracing GC
@@ -59,6 +70,7 @@ https://marioskogias.github.io/docs/boc.pdf
 
 maybe support multi-line strings in the same way as in Ring:
 https://ring-lang.github.io/doc1.27/getting_started.html
+just a newline right after the opening ' means multi-line
 
 variable integer length encoding (like LEB128): bijou64
 https://news.ycombinator.com/item?id=48323992

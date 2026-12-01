@@ -82,6 +82,19 @@ public class Return implements Statement {
         return buff.toString();
     }
 
+    @Override
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append("return");
+        if (expr != null) {
+            buff.append(' ');
+            buff.append(expr.format());
+        }
+        buff.append('\n');
+        return buff.toString();
+    }
+
     public String format() {
         return expr != null ? "return " + expr.format() + "\n" : "return\n";
     }

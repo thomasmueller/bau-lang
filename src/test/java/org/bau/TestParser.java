@@ -36,21 +36,21 @@ public class TestParser {
     public void test() {
 
         assertEquals("""
-a := 1
-loop 1
-    break a > 10
-    println('hello ', a)
-println('end')
+                a := 1
+                loop 1
+                    break a > 10
+                    println('hello ', a)
+                println('end')
                 """,
                 new Parser("a:=1; loop 1 { break a>10; println('hello ', a); } println('end');").parse().format());
         assertEquals("""
-a := 1
-loop 1
-    break a > 10
-    continue a < 10
-    println(a)
-    a = a + 1
-println('end')
+                a := 1
+                loop 1
+                    break a > 10
+                    continue a < 10
+                    println(a)
+                    a = a + 1
+                println('end')
                 """,
                 new Parser("a:=1\n" +
                         "loop 1\n" +
@@ -60,15 +60,15 @@ println('end')
                         "    a+=1\n" +
                         "println('end')\n").parse().format());
         assertEquals("""
-a := 1
-if a == 0
-    println('zero')
-else
-    if a == 1
-        println('one')
-    else
-        println('other')
-println('done')
+                a := 1
+                if a == 0
+                    println('zero')
+                else
+                    if a == 1
+                        println('one')
+                    else
+                        println('other')
+                println('done')
                 """,
                 new Parser("a := 1\n" +
                         "if a == 0\n" +
@@ -85,12 +85,12 @@ println('done')
     @Test
     public void function() {
         assertEquals("""
-a := 1
-loop 1
-    break a > 10
-    println(a)
-    a = a + 1
-println('end')
+                a := 1
+                loop 1
+                    break a > 10
+                    println(a)
+                    a = a + 1
+                println('end')
                 """,
                 new Parser("a:=1\n" +
                         "loop 1\n" +

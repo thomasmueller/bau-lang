@@ -917,11 +917,20 @@ public class Parser2 {
                 }
                 String identifier = identifierList.get(0);
                 if ("native".equals(identifier)) {
-                    String s = token.trim();
+                    String source = token.trim();
+                    boolean raw = false;
+                    if (type == TokenType.RAW_STRING) {
+                        raw = true;
+                    } else if (type == TokenType.STRING) {
+                        // not raw
+                    } else {
+                        syntaxError("Native function call requires a string literal");
+                    }
                     read();
                     if (!matchOp(")")) {
                         syntaxError("Expected ')'");
                     }
+                    String s = source;
                     while (s.startsWith("#include ")) {
                         int index = s.indexOf('\n');
                         if (index < 0) {
@@ -932,7 +941,7 @@ public class Parser2 {
                         getSourceFile().addIncludeC(include);
                         s = s.substring(index + 1).trim();
                     }
-                    NativeCode n = new NativeCode(s + "\n");
+                    NativeCode n = new NativeCode(StringLiteral.newStringLiteral(source, raw));
                     readEndOfStatement(n);
                     target.add(n);
                     return;

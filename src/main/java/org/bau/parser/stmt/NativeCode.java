@@ -14,9 +14,9 @@ import org.bau.runtime.Memory;
 
 public class NativeCode implements Statement {
 
-    private final String nativeCode;
+    private final StringLiteral nativeCode;
 
-    public NativeCode(String nativeCode) {
+    public NativeCode(StringLiteral nativeCode) {
         this.nativeCode = nativeCode;
     }
 
@@ -43,11 +43,18 @@ public class NativeCode implements Statement {
 
     @Override
     public String toC() {
-        return nativeCode;
+        return nativeCode.value.trim() + "\n";
+    }
+
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent, "native(" + nativeCode.format() + ")");
+        buff.append('\n');
+        return buff.toString();
     }
 
     public String format() {
-        return "native('" + StringLiteral.escape(nativeCode) + "')\n";
+        return "native(" + nativeCode.format() + ")\n";
     }
 
     @Override

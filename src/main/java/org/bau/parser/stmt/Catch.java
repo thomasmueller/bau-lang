@@ -31,6 +31,17 @@ public class Catch implements Statement {
         return c;
     }
 
+    @Override
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        Statement.indent(buff, indent);
+        buff.append("catch " + var.format() + "\n");
+        for (Statement s : list) {
+            buff.append(s.format(indent + 4));
+        }
+        return buff.toString();
+    }
+
     public String format() {
         StringBuilder buff = new StringBuilder();
         buff.append("catch " + var.format() + "\n");

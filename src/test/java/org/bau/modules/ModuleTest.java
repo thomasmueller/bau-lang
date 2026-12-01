@@ -18,7 +18,9 @@ public class ModuleTest {
             HashMap<String, String> modules = new HashMap<>();
             modules.put("com.acme.Math", """
                     import com.acme.Utils
+
                     println('Math init')
+
                     fun square(x float) float
                         println('square of')
                         Utils.log(x)
@@ -26,12 +28,15 @@ public class ModuleTest {
                     """);
             modules.put("com.acme.Utils", """
                     import com.acme.Math
+
                     println('Utils init')
+
                     fun log(x float)
                         println(x)
                     """);
             new Parser(modules, """
                     import com.acme.Math
+
                     fun main()
                         println(Math.square(2))
                     """).parse();
@@ -46,6 +51,7 @@ public class ModuleTest {
         HashMap<String, String> modules = new HashMap<>();
         Program prog = new Parser(modules, """
                 println('Hello')
+
                 fun main()
                     println('World')
                 """).parse();
@@ -61,6 +67,7 @@ public class ModuleTest {
             HashMap<String, String> modules = new HashMap<>();
             new Parser(modules, """
                     println('Hello')
+
                     fun main()
                         println('World')
                     println('End')
@@ -86,12 +93,13 @@ public class ModuleTest {
             new Parser(modules, """
                     import com.acme.Math
                     import com.other.Math
+
                     fun main()
                         println(Math.square(2))
                     """).parse();
             fail();
         } catch (IllegalStateException e) {
-            assertEquals("Duplicate import for module alias 'Math'; need to use an alias at line 3:\n"
+            assertEquals("Duplicate import for module alias 'Math'; need to use an alias at line 4:\n"
                     + "fun main()\n"
                     + "^\n", e.getMessage());
         }
