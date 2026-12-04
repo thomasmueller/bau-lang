@@ -144,6 +144,16 @@ public class ArrayAccess implements Expression, LeftValue {
         return new ArrayAccess(b2, i2, checkBounds);
     }
 
+    @Override
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        buff.append(base.format(indent) + "[" + arrayIndex.format(indent) + "]");
+        if (!checkBounds) {
+            buff.append("!");
+        }
+        return buff.toString();
+    }
+
     public String format() {
         StringBuilder buff = new StringBuilder();
         buff.append(base.format() + "[" + arrayIndex.format() + "]");

@@ -19,16 +19,20 @@ public class StringLiteralTest {
         assertEquals("`\n"
                 + "    hello\n"
                 + "    world\n"
-                + "    `", StringLiteral.quoteRaw("hello\nworld"));
-        assertEquals("`test`", StringLiteral.quoteRaw("test"));
-        assertEquals("``hello`world``", StringLiteral.quoteRaw("hello`world"));
-        assertEquals("```hello``world```", StringLiteral.quoteRaw("hello``world"));
+                + "    `", StringLiteral.quoteRaw("hello\nworld", 0));
+        assertEquals("`\n"
+                + "        hello\n"
+                + "        world\n"
+                + "        `", StringLiteral.quoteRaw("hello\nworld", 4));
+        assertEquals("`test`", StringLiteral.quoteRaw("test", 0));
+        assertEquals("``hello`world``", StringLiteral.quoteRaw("hello`world", 0));
+        assertEquals("```hello``world```", StringLiteral.quoteRaw("hello``world", 0));
         assertEquals("``\n"
                 + "    `hello\n"
-                + "    ``", StringLiteral.quoteRaw("`hello"));
+                + "    ``", StringLiteral.quoteRaw("`hello", 0));
         assertEquals("``\n"
                 + "    hello`\n"
-                + "    ``", StringLiteral.quoteRaw("hello`"));
+                + "    ``", StringLiteral.quoteRaw("hello`", 0));
     }
 
 }

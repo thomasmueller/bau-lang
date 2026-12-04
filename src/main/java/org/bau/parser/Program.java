@@ -1400,10 +1400,10 @@ public class Program {
     public String format() {
         StringBuilder buff = new StringBuilder();
         for (Statement s : initList) {
-            buff.append(s.format());
+            buff.append(s.format(0));
         }
         for (Statement s : mainList) {
-            buff.append(s.format());
+            buff.append(s.format(0));
         }
         return buff.toString();
     }

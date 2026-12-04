@@ -83,6 +83,7 @@ public class Switch implements Statement {
             }
         }
         if (elseList != null && !elseList.isEmpty()) {
+            Statement.indent(buff, indent);
             buff.append("else\n");
             for (Statement s : elseList) {
                 buff.append(s.format(indent + 4));

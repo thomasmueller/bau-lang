@@ -108,6 +108,13 @@ public class New implements Expression {
     public void setOwnedBoundsToNull(Solver solver, int level, boolean loop) {
     }
 
+    public String format(int indent) {
+        if (arrayLength != null) {
+            return "new " + type.baseType().name() + "[" + arrayLength.format(indent) + "]";
+        }
+        return "new " + type.name();
+    }
+
     public String format() {
         if (arrayLength != null) {
             return "new " + type.baseType().name() + "[" + arrayLength.format() + "]";

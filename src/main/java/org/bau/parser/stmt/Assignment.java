@@ -251,7 +251,7 @@ public class Assignment implements Statement {
         } else {
             buff.append(" = ");
         }
-        buff.append(value.format());
+        buff.append(value.format(indent));
         if (upperBound != null) {
             buff.append(" .. ");
             buff.append(upperBound.format());

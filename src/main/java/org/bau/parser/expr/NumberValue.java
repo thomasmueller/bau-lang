@@ -87,6 +87,10 @@ public class NumberValue implements Expression {
         return Long.toString(x);
     }
 
+    public String format(int indent) {
+        return text;
+    }
+
     public String format() {
         return text;
     }

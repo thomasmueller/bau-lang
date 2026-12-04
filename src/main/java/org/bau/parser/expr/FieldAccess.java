@@ -206,6 +206,10 @@ public class FieldAccess implements Expression, LeftValue {
         return true;
     }
 
+    public String format(int indent) {
+        return base.format(indent) + "." + fieldName;
+    }
+
     public String format() {
         return base.format() + "." + fieldName;
     }

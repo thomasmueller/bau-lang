@@ -151,8 +151,10 @@ public class If implements Statement {
                 }
                 Statement elif = elseList.get(0);
                 // el + if = elif
-                buff.append("el" + elif.format());
+                Statement.indent(buff, indent);
+                buff.append("el" + elif.format(indent + 4));
             } else {
+                Statement.indent(buff, indent);
                 buff.append("else\n");
                 for (Statement s : elseList) {
                     buff.append(s.format(indent + 4));

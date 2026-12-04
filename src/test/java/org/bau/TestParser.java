@@ -33,8 +33,7 @@ public class TestParser {
     }
 
     @Test
-    public void test() {
-
+    public void testCurly() {
         assertEquals("""
                 a := 1
                 loop 1
@@ -43,6 +42,10 @@ public class TestParser {
                 println('end')
                 """,
                 new Parser("a:=1; loop 1 { break a>10; println('hello ', a); } println('end');").parse().format());
+    }
+
+    @Test
+    public void testSpaces() {
         assertEquals("""
                 a := 1
                 loop 1
@@ -59,6 +62,10 @@ public class TestParser {
                         "    println(a)\n" +
                         "    a+=1\n" +
                         "println('end')\n").parse().format());
+    }
+
+    @Test
+    public void testElseIf() {
         assertEquals("""
                 a := 1
                 if a == 0

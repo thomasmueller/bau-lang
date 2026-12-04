@@ -55,6 +55,20 @@ public class ArrayConstant implements Expression {
         return this;
     }
 
+    public String format(int indent) {
+        StringBuilder buff = new StringBuilder();
+        buff.append("arrayOf(");
+        buff.append(type.toString());
+        for (int i = 0; i < data.len().intValue(); i++) {
+            buff.append(", ");
+            Value v = data.get(i);
+            NumberValue nv = new NumberValue(v.toString(), v, type, false);
+            buff.append(nv.format(indent));
+        }
+        buff.append(")");
+        return buff.toString();
+    }
+
     public String format() {
         StringBuilder buff = new StringBuilder();
         buff.append("arrayOf(");

@@ -89,7 +89,7 @@ public class Return implements Statement {
         buff.append("return");
         if (expr != null) {
             buff.append(' ');
-            buff.append(expr.format());
+            buff.append(expr.format(indent));
         }
         buff.append('\n');
         return buff.toString();

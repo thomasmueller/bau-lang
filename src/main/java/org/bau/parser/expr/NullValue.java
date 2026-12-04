@@ -47,6 +47,11 @@ public class NullValue implements Expression {
     }
 
     @Override
+    public String format(int indent) {
+        return "null";
+    }
+
+    @Override
     public String format() {
         return "null";
     }

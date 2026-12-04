@@ -26,9 +26,11 @@ public interface Expression {
 
     Expression simplify();
 
-    default String format(int parentPrecedence, boolean isRightChild) {
-        return format();
+    default String format(int parentPrecedence, boolean isRightChild, int indent) {
+        return format(indent);
     }
+
+    String format(int indent);
 
     String format();
 

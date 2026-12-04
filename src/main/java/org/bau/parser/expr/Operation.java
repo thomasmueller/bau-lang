@@ -431,11 +431,15 @@ public class Operation implements Expression {
         return addBracketsIfNeededToC(left) + " " + op + " " + addBracketsIfNeededToC(right);
     }
 
-    public String format() {
-        return format(0, false);
+    public String format(int indent) {
+        return format(0, false, indent);
     }
 
-    public String format(int parentPrecedence, boolean isRightChild) {
+    public String format() {
+        return format(0, false, 0);
+    }
+
+    public String format(int parentPrecedence, boolean isRightChild, int indent) {
         int prec = getPrecedence(operator);
         boolean needsParens = false;
         if (prec < parentPrecedence && left != null) {
@@ -445,7 +449,7 @@ public class Operation implements Expression {
         }
         String result;
         if (left == null) {
-            result = right.format(prec, false);
+            result = right.format(prec, false, indent);
             if (result.startsWith(operator)) {
                 // "- -x" instead of "--x"
                 result = " " + result;
@@ -455,14 +459,17 @@ public class Operation implements Expression {
             }
             result = operator + result;
         } else {
-            result = left.format(prec, false);
+            result = left.format(prec, false, indent);
             result += " " + operator;
             if (newlineAfterOperator) {
-                result += "\n    ";
+                result += "\n";
+                StringBuilder buff = new StringBuilder();
+                Statement.indent(buff, indent + 4);
+                result += buff.toString();
             } else {
                 result += " ";
             }
-            result += right.format(prec, true);
+            result += right.format(prec, true, indent);
         }
         if (needsParens) {
             result = "(" + result + ")";

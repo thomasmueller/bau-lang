@@ -93,6 +93,11 @@ public class Borrow implements Expression {
     }
 
     @Override
+    public String format(int indent) {
+        return "&" + base.format(indent);
+    }
+
+    @Override
     public String format() {
         return "&" + base.format();
     }

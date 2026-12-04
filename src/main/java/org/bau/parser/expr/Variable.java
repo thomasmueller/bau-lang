@@ -131,6 +131,10 @@ public class Variable implements Expression, LeftValue {
         return this;
     }
 
+    public String format(int indent) {
+        return name;
+    }
+
     public String format() {
         return name;
     }

@@ -48,7 +48,8 @@ public class NativeCode implements Statement {
 
     public String format(int indent) {
         StringBuilder buff = new StringBuilder();
-        Statement.indent(buff, indent, "native(" + nativeCode.format() + ")");
+        Statement.indent(buff, indent);
+        buff.append("native(" + nativeCode.format(indent) + ")");
         buff.append('\n');
         return buff.toString();
     }

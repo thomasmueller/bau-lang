@@ -26,10 +26,6 @@ public interface Statement {
         TIMEOUT
     }
 
-    public static void indentLongLine(StringBuilder buff) {
-        indent(buff, 4);
-    }
-
     public static void indent(StringBuilder buff, int indent) {
         for (int i = 0; i < indent; i++) {
             buff.append(' ');

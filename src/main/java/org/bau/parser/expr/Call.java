@@ -371,13 +371,15 @@ public class Call implements Statement, Expression, LeftValue {
 
     public String format(int indent) {
         StringBuilder buff = new StringBuilder();
-        Statement.indent(buff, indent);
+        if (statement) {
+            Statement.indent(buff, indent);
+        }
         if (on != null) {
-            buff.append(on.format()).append(".");
+            buff.append(on.format(indent)).append(".");
         }
         if (newlineAfterDot) {
             buff.append("\n");
-            Statement.indentLongLine(buff);
+            Statement.indent(buff, indent + 4);
         }
         if (def != null) {
             buff.append(def.getFullName().name);
@@ -395,13 +397,13 @@ public class Call implements Statement, Expression, LeftValue {
                     }
                     if (newlines.get(i)) {
                         buff.append("\n");
-                        Statement.indentLongLine(buff);
+                        Statement.indent(buff, indent + 4);
                     } else {
                         buff.append(" ");
                     }
                 }
             }
-            buff.append(args.get(i).format());
+            buff.append(args.get(i).format(indent));
         }
         buff.append(")");
         if (statement) {

@@ -112,7 +112,7 @@ public class StringLiteral implements Expression {
         return buff.toString();
     }
 
-    public static String quoteRaw(String value) {
+    public static String quoteRaw(String value, int indent) {
         StringBuilder buff = new StringBuilder();
         boolean multiline = value.startsWith("`") || value.endsWith("`");
         int tickCount = 1;
@@ -137,24 +137,36 @@ public class StringLiteral implements Expression {
         }
         if (multiline) {
             buff.append('\n');
+            Statement.indent(buff, indent + 4);
         }
-        buff.append(value);
+        for (int i = 0; i < value.length(); i++) {
+            int c = value.charAt(i);
+            buff.append((char) c);
+            if (c == '\n') {
+                Statement.indent(buff, indent + 4);
+            }
+        }
         if (multiline) {
             buff.append('\n');
+            Statement.indent(buff, indent + 4);
         }
         for (int i = 0; i < tickCount; i++) {
             buff.append('`');
         }
         String s = buff.toString();
-        if (multiline) {
-            s = Statement.indentSimple(s, 4).trim();
-        }
         return s;
+    }
+
+    public String format(int indent) {
+        if (raw) {
+            return quoteRaw(value, indent);
+        }
+        return quote(value);
     }
 
     public String format() {
         if (raw) {
-            return quoteRaw(value);
+            return quoteRaw(value, 0);
         }
         return quote(value);
     }

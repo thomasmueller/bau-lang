@@ -60,6 +60,13 @@ public class TernaryExpression implements Expression {
     }
 
     @Override
+    public String format(int indent) {
+        // TODO
+        return "? :";
+    }
+
+
+    @Override
     public String format() {
         // TODO
         return "? :";
