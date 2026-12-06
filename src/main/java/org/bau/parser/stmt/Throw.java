@@ -48,12 +48,8 @@ public class Throw implements Statement {
     public String format(int indent) {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
-        buff.append("throw " + expr.format());
+        buff.append("throw " + expr.format(indent));
         return buff.toString();
-    }
-
-    public String format() {
-        return "throw " + expr.format();
     }
 
     @Override

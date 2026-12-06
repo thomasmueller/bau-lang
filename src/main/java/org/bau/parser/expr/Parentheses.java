@@ -52,11 +52,6 @@ public class Parentheses implements Expression {
     }
 
     @Override
-    public String format() {
-        return "(" + base.format() + ")";
-    }
-
-    @Override
     public boolean isEasyToRead() {
         return true;
     }
@@ -119,7 +114,7 @@ public class Parentheses implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

@@ -35,18 +35,9 @@ public class Catch implements Statement {
     public String format(int indent) {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
-        buff.append("catch " + var.format() + "\n");
+        buff.append("catch " + var.format(indent) + "\n");
         for (Statement s : list) {
-            buff.append(s.format(indent + 4));
-        }
-        return buff.toString();
-    }
-
-    public String format() {
-        StringBuilder buff = new StringBuilder();
-        buff.append("catch " + var.format() + "\n");
-        for(Statement s : list) {
-            buff.append(Statement.indent(s.format()));
+            buff.append(s.format(indent + Statement.INDENT_BLOCK));
         }
         return buff.toString();
     }
@@ -159,7 +150,7 @@ public class Catch implements Statement {
         context.resolveTypes(autoClose);
         Expression e = var.resolveTypes(context);
         if (!(e instanceof Variable)) {
-            context.getProgram().syntaxError(var.module, var.location, "Expected a variable, got " + e.format());
+            context.getProgram().syntaxError(var.module, var.location, "Expected a variable, got " + e.format(0));
         } else {
             var = (Variable) e;
         }

@@ -4,7 +4,7 @@ C : 0xcafe
 D : 'String literal'
 E : `Raw string`
 F : ``
-    Two-line
-    raw string with `
-    ``
+        Two-line
+        raw string with `
+        ``
 G : -1.23e-45

@@ -98,11 +98,6 @@ public class Borrow implements Expression {
     }
 
     @Override
-    public String format() {
-        return "&" + base.format();
-    }
-
-    @Override
     public void used(Program program) {
         base.used(program);
     }
@@ -134,7 +129,7 @@ public class Borrow implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

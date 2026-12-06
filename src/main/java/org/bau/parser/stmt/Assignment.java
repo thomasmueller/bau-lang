@@ -239,7 +239,7 @@ public class Assignment implements Statement {
     public String format(int indent) {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
-        buff.append(leftValue.format());
+        buff.append(leftValue.format(indent));
         if (isConstant) {
             buff.append(" : ");
         } else if (initial) {
@@ -254,7 +254,7 @@ public class Assignment implements Statement {
         buff.append(value.format(indent));
         if (upperBound != null) {
             buff.append(" .. ");
-            buff.append(upperBound.format());
+            buff.append(upperBound.format(indent));
         }
         buff.append("\n");
         return buff.toString();
@@ -262,7 +262,7 @@ public class Assignment implements Statement {
 
     public String format() {
         StringBuilder buff = new StringBuilder();
-        buff.append(leftValue.format());
+        buff.append(leftValue.format(0));
         if (isConstant) {
             buff.append(" : ");
         } else if (initial) {
@@ -274,10 +274,10 @@ public class Assignment implements Statement {
         } else {
             buff.append(" = ");
         }
-        buff.append(value.format());
+        buff.append(value.format(0));
         if (upperBound != null) {
             buff.append(" .. ");
-            buff.append(upperBound.format());
+            buff.append(upperBound.format(0));
         }
         buff.append("\n");
         return buff.toString();
@@ -378,7 +378,7 @@ public class Assignment implements Statement {
             return;
         }
         Variable clone = var.cloneVariable();
-        parser.updateVariable(var.format(), clone);
+        parser.updateVariable(var.format(0), clone);
         leftValue = clone;
     }
 

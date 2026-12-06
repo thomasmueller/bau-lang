@@ -103,23 +103,23 @@ public class FieldAccess implements Expression, LeftValue {
     public Expression replace(Variable old, Expression with) {
         if (fieldName.equals("source")
                 && old.name().endsWith(".source")
-                && old.name().startsWith(base.format() + ".")) {
+                && old.name().startsWith(base.format(0) + ".")) {
             return with;
         } else if (fieldName.equals("ast")
                 && old.name().endsWith(".ast")
-                && old.name().startsWith(base.format() + ".")) {
+                && old.name().startsWith(base.format(0) + ".")) {
             return with;
         } else if (fieldName.startsWith("values")
                 && old.name().endsWith(".values")
-                && old.name().startsWith(base.format() + ".")) {
+                && old.name().startsWith(base.format(0) + ".")) {
             return with;
         } else if (fieldName.startsWith("line")
                 && old.name().endsWith(".line")
-                && old.name().startsWith(base.format() + ".")) {
+                && old.name().startsWith(base.format(0) + ".")) {
             return with;
         } else if (fieldName.startsWith("module")
                 && old.name().endsWith(".module")
-                && old.name().startsWith(base.format() + ".")) {
+                && old.name().startsWith(base.format(0) + ".")) {
             return with;
         }
         Expression b2 = base.replace(old, with);
@@ -210,10 +210,6 @@ public class FieldAccess implements Expression, LeftValue {
         return base.format(indent) + "." + fieldName;
     }
 
-    public String format() {
-        return base.format() + "." + fieldName;
-    }
-
     @Override
     public Expression simplify() {
         return this;
@@ -275,7 +271,7 @@ public class FieldAccess implements Expression, LeftValue {
     @Override
     public List<Rule> getRules() {
         if ("len".equals(fieldName)) {
-            Rule r = Solver.rule(Solver.variable(format()), ">", Solver.number(0));
+            Rule r = Solver.rule(Solver.variable(format(0)), ">", Solver.number(0));
             return List.of(r);
         }
         return List.of();
@@ -318,7 +314,7 @@ public class FieldAccess implements Expression, LeftValue {
     public LeftValue resolveTypes(FunctionContext context, Expression from) {
         Expression expr = resolveTypes(context);
         if (!(expr instanceof LeftValue)) {
-            context.getProgram().syntaxError(module, location, "Can not assign to expression '" + expr.format() + "'");
+            context.getProgram().syntaxError(module, location, "Can not assign to expression '" + expr.format(0) + "'");
             return this;
         }
         return (LeftValue) expr;
@@ -350,7 +346,7 @@ public class FieldAccess implements Expression, LeftValue {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

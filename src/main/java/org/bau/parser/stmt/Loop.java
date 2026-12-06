@@ -126,31 +126,14 @@ public class Loop implements Statement {
         Statement.indent(buff, indent);
         buff.append("loop");
         if (!endless) {
-            buff.append(" " + condition.format());
+            buff.append(" " + condition.format(indent));
         }
         buff.append("\n");
         for (Statement s : list) {
-            buff.append(s.format(indent + 4));
+            buff.append(s.format(indent + Statement.INDENT_BLOCK));
         }
         for (Statement s : listContinue) {
-            buff.append(s.format(indent + 4));
-        }
-        return buff.toString();
-    }
-
-    public String format() {
-        // TODO this is not correct if continue is used
-        StringBuilder buff = new StringBuilder();
-        buff.append("loop");
-        if (!endless) {
-            buff.append(" " + condition.format());
-        }
-        buff.append("\n");
-        for (Statement s : list) {
-            buff.append(Statement.indent(s.format()));
-        }
-        for (Statement s : listContinue) {
-            buff.append(Statement.indent(s.format()));
+            buff.append(s.format(indent + Statement.INDENT_BLOCK));
         }
         return buff.toString();
     }

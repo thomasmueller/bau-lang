@@ -19,9 +19,9 @@ public class TestStringLiterals {
 
     @Test
     public void rawString() {
-        assertEquals("println('Backslash n: \\\\n')\n"
-                + "println('Backtick: ` ')\n"
-                + "println('Two Backticks: `` ')\n"
+        assertEquals("println(`Backslash n: \\n`)\n"
+                + "println(``Backtick: ` ``)\n"
+                + "println(```Two Backticks: `` ```)\n"
                 + "",
                 new Parser("""
                         println(`Backslash n: \\n`)
@@ -34,7 +34,11 @@ public class TestStringLiterals {
     @Test
     public void multiLineRawString() {
         assertEquals("""
-                println('for i := range(1, 10)\\n    println(i)\\nprintln(``backtick ` ``)')
+                println(```
+                        for i := range(1, 10)
+                            println(i)
+                        println(``backtick ` ``)
+                        ```)
                 """,
                 new Parser("""
                         println(```

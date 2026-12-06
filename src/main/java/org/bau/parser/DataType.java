@@ -12,6 +12,7 @@ import org.bau.parser.expr.NullValue;
 import org.bau.parser.expr.NumberValue;
 import org.bau.parser.expr.Variable;
 import org.bau.parser.stmt.Comment;
+import org.bau.parser.stmt.Statement;
 import org.bau.runtime.Value;
 import org.bau.runtime.Value.ValueNull;
 
@@ -326,22 +327,25 @@ public class DataType implements Section {
                     // inherited
                     continue;
                 }
-                buff.append("    " + def.format());
+                Statement.indent(buff, Statement.INDENT_BLOCK);
+                buff.append(def.format());
                 buff.append("\n");
             }
         } else if (enumExpressions != null) {
             buff.append("\n");
             for (Entry<Variable, Expression> e : enumExpressions.entrySet()) {
-                buff.append("    " + e.getKey().name());
+                Statement.indent(buff, Statement.INDENT_BLOCK);
+                buff.append(e.getKey().name());
                 if (e.getValue() != null) {
-                    buff.append(" : " + e.getValue().format());
+                    buff.append(" : " + e.getValue().format(Statement.INDENT_BLOCK));
                 }
                 buff.append("\n");
             }
         } else {
             buff.append("\n");
             for (Variable v : fields) {
-                buff.append("    " + v.format() + " " + v.type().format()).append("\n");
+                Statement.indent(buff, Statement.INDENT_BLOCK);
+                buff.append(v.format(0) + " " + v.type().format()).append("\n");
             }
         }
         return buff.toString().trim() + "\n";
@@ -632,7 +636,7 @@ public class DataType implements Section {
                 Variable v = (Variable) e;
                 fields.set(i, v);
             } else {
-                context.getProgram().syntaxError(getModule(), var.location, "Expected a variable, got " + e.format());
+                context.getProgram().syntaxError(getModule(), var.location, "Expected a variable, got " + e.format(0));
             }
         }
         Program program = context.getProgram();

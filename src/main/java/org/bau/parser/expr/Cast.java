@@ -110,11 +110,6 @@ public class Cast implements Expression {
     }
 
     @Override
-    public String format() {
-        return base.format();
-    }
-
-    @Override
     public String toAST() {
         return "\"cast\"," + base.toAST() + ",\"" + targetType + "\"";
     }
@@ -127,7 +122,7 @@ public class Cast implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

@@ -95,10 +95,6 @@ public class Return implements Statement {
         return buff.toString();
     }
 
-    public String format() {
-        return expr != null ? "return " + expr.format() + "\n" : "return\n";
-    }
-
     @Override
     public void used(Program program) {
         if (expr != null) {

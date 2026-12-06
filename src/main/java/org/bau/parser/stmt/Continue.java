@@ -80,17 +80,13 @@ public class Continue implements Statement {
         return buff.toString();
     }
 
-    public String format() {
-        return condition != null ? "continue " + condition.format() + "\n" : "continue\n";
-    }
-
     public String format(int indent) {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
         buff.append("continue");
         if (condition != null) {
             buff.append(' ');
-            buff.append(condition.format());
+            buff.append(condition.format(indent));
         }
         buff.append('\n');
         return buff.toString();

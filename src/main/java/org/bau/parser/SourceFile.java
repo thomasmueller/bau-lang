@@ -281,7 +281,7 @@ public class SourceFile {
     public String format() {
         StringBuilder buff = new StringBuilder();
         if (headerComment != null) {
-            buff.append(headerComment.format());
+            buff.append(headerComment.format(0));
         }
         HashMap<String, String> moduleNameToId = new HashMap<>();
         ArrayList<String> importModules = new ArrayList<>();

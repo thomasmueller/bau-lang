@@ -64,7 +64,7 @@ public class NumberValue implements Expression {
             }
             return toC(value.longValue());
         }
-        return format();
+        return format(0);
     }
 
     public static String toC(double x) {
@@ -159,7 +159,7 @@ public class NumberValue implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

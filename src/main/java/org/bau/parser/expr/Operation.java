@@ -464,7 +464,7 @@ public class Operation implements Expression {
             if (newlineAfterOperator) {
                 result += "\n";
                 StringBuilder buff = new StringBuilder();
-                Statement.indent(buff, indent + 4);
+                Statement.indent(buff, indent + Statement.INDENT_CONT);
                 result += buff.toString();
             } else {
                 result += " ";
@@ -714,10 +714,10 @@ public class Operation implements Expression {
                 if (f.base instanceof Variable) {
                     return Solver.variable(((Variable) f.base).name() + ".len");
                 } else if (f.base instanceof FieldAccess) {
-                    return Solver.variable(f.format());
+                    return Solver.variable(f.format(0));
                 }
             } else {
-                return Solver.variable(f.format());
+                return Solver.variable(f.format(0));
             }
         } else if (expr instanceof NullValue) {
             return Solver.number(0);
@@ -795,7 +795,7 @@ public class Operation implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

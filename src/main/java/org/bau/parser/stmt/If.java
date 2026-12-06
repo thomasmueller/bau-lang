@@ -140,9 +140,9 @@ public class If implements Statement {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
         buff.append("if ");
-        buff.append(condition.format()).append("\n");
+        buff.append(condition.format(indent)).append("\n");
         for (Statement s : thenList) {
-            buff.append(s.format(indent + 4));
+            buff.append(s.format(indent + + Statement.INDENT_BLOCK));
         }
         if (elseList != null) {
             if (elif) {
@@ -152,37 +152,12 @@ public class If implements Statement {
                 Statement elif = elseList.get(0);
                 // el + if = elif
                 Statement.indent(buff, indent);
-                buff.append("el" + elif.format(indent + 4));
+                buff.append("el" + elif.format(indent + Statement.INDENT_BLOCK));
             } else {
                 Statement.indent(buff, indent);
                 buff.append("else\n");
                 for (Statement s : elseList) {
-                    buff.append(s.format(indent + 4));
-                }
-            }
-        }
-        return buff.toString();
-    }
-
-    public String format() {
-        StringBuilder buff = new StringBuilder();
-        buff.append("if ");
-        buff.append(condition.format()).append("\n");
-        for (Statement s : thenList) {
-            buff.append(Statement.indent(s.format()));
-        }
-        if (elseList != null) {
-            if (elif) {
-                if (elseList.size() != 1) {
-                    throw new AssertionError();
-                }
-                Statement elif = elseList.get(0);
-                // el + if = elif
-                buff.append("el" + elif.format());
-            } else {
-                buff.append("else\n");
-                for (Statement s : elseList) {
-                    buff.append(Statement.indent(s.format()));
+                    buff.append(s.format(indent + Statement.INDENT_BLOCK));
                 }
             }
         }

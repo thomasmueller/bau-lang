@@ -124,7 +124,7 @@ public class FunctionPointer implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

@@ -1,8 +1,8 @@
 fun exit(code int)
     native(`
-        #include <stdlib.h>
-        exit(code);
-        `)
+            #include <stdlib.h>
+            exit(code);
+            `)
     # recursive call causes stack overflow
     exit(code)
 

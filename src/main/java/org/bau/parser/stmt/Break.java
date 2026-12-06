@@ -86,14 +86,10 @@ public class Break implements Statement {
         buff.append("break");
         if (condition != null) {
             buff.append(' ');
-            buff.append(condition.format());
+            buff.append(condition.format(indent));
         }
         buff.append('\n');
         return buff.toString();
-    }
-
-    public String format() {
-        return condition != null ? "break " + condition.format() + "\n" : "break\n";
     }
 
     @Override

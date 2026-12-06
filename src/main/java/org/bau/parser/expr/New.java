@@ -115,13 +115,6 @@ public class New implements Expression {
         return "new " + type.name();
     }
 
-    public String format() {
-        if (arrayLength != null) {
-            return "new " + type.baseType().name() + "[" + arrayLength.format() + "]";
-        }
-        return "new " + type.name();
-    }
-
     @Override
     public boolean isEasyToRead() {
         return false;
@@ -195,7 +188,7 @@ public class New implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

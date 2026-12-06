@@ -61,11 +61,6 @@ public class PhiBlock implements Statement {
     }
 
     @Override
-    public String format() {
-        return "";
-    }
-
-    @Override
     public void collectTypes(HashSet<DataType> set, MemoryType memoryType) {
     }
 

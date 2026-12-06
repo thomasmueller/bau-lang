@@ -404,7 +404,7 @@ public class Variable implements Expression, LeftValue {
 
     @Override
     public List<Rule> getRules() {
-        Rule r = Solver.rule(Solver.variable(format()), "<>", Solver.number(0));
+        Rule r = Solver.rule(Solver.variable(format(0)), "<>", Solver.number(0));
         return List.of(r);
     }
 
@@ -479,7 +479,7 @@ public class Variable implements Expression, LeftValue {
         }
         Expression expr = resolveTypes(context);
         if (!(expr instanceof LeftValue)) {
-            context.getProgram().syntaxError(module, location, "Can not assign to expression '" + expr.format() + "'");
+            context.getProgram().syntaxError(module, location, "Can not assign to expression '" + expr.format(0) + "'");
             return this;
         }
         return (LeftValue) expr;
@@ -514,7 +514,7 @@ public class Variable implements Expression, LeftValue {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
     public void addComment(String comment) {

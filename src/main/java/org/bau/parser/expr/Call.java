@@ -379,7 +379,7 @@ public class Call implements Statement, Expression, LeftValue {
         }
         if (newlineAfterDot) {
             buff.append("\n");
-            Statement.indent(buff, indent + 4);
+            Statement.indent(buff, indent + Statement.INDENT_CONT);
         }
         if (def != null) {
             buff.append(def.getFullName().name);
@@ -397,51 +397,13 @@ public class Call implements Statement, Expression, LeftValue {
                     }
                     if (newlines.get(i)) {
                         buff.append("\n");
-                        Statement.indent(buff, indent + 4);
+                        Statement.indent(buff, indent + Statement.INDENT_CONT);
                     } else {
                         buff.append(" ");
                     }
                 }
             }
             buff.append(args.get(i).format(indent));
-        }
-        buff.append(")");
-        if (statement) {
-            buff.append('\n');
-        }
-        return buff.toString();
-    }
-
-    public String format() {
-        StringBuilder buff = new StringBuilder();
-        if (on != null) {
-            buff.append(on.format()).append(".");
-        }
-        if (newlineAfterDot) {
-            buff.append("\n    ");
-        }
-        if (def != null) {
-            buff.append(def.getFullName().name);
-        } else {
-            buff.append(name);
-        }
-        buff.append('(');
-        for (int i = 0; i < args.size(); i++) {
-            if (i > 0) {
-                if (commas.isEmpty()) {
-                    buff.append(", ");
-                } else {
-                    if (commas.get(i)) {
-                        buff.append(",");
-                    }
-                    if (newlines.get(i)) {
-                        buff.append("\n    ");
-                    } else {
-                        buff.append(" ");
-                    }
-                }
-            }
-            buff.append(args.get(i).format());
         }
         buff.append(")");
         if (statement) {
@@ -600,7 +562,7 @@ public class Call implements Statement, Expression, LeftValue {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

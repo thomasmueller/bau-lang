@@ -17,22 +17,22 @@ public class StringLiteralTest {
     @Test
     public void quoteRaw() {
         assertEquals("`\n"
-                + "    hello\n"
-                + "    world\n"
-                + "    `", StringLiteral.quoteRaw("hello\nworld", 0));
-        assertEquals("`\n"
                 + "        hello\n"
                 + "        world\n"
-                + "        `", StringLiteral.quoteRaw("hello\nworld", 4));
+                + "        `", StringLiteral.quoteRaw("hello\nworld", 0));
+        assertEquals("`\n"
+                + "            hello\n"
+                + "            world\n"
+                + "            `", StringLiteral.quoteRaw("hello\nworld", 4));
         assertEquals("`test`", StringLiteral.quoteRaw("test", 0));
         assertEquals("``hello`world``", StringLiteral.quoteRaw("hello`world", 0));
         assertEquals("```hello``world```", StringLiteral.quoteRaw("hello``world", 0));
         assertEquals("``\n"
-                + "    `hello\n"
-                + "    ``", StringLiteral.quoteRaw("`hello", 0));
+                + "        `hello\n"
+                + "        ``", StringLiteral.quoteRaw("`hello", 0));
         assertEquals("``\n"
-                + "    hello`\n"
-                + "    ``", StringLiteral.quoteRaw("hello`", 0));
+                + "        hello`\n"
+                + "        ``", StringLiteral.quoteRaw("hello`", 0));
     }
 
 }

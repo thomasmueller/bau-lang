@@ -32,8 +32,6 @@ public interface Expression {
 
     String format(int indent);
 
-    String format();
-
     String toC();
 
     boolean isEasyToRead();

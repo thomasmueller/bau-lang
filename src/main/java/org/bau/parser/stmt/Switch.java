@@ -65,7 +65,7 @@ public class Switch implements Statement {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
         buff.append("switch ");
-        buff.append(expression.format()).append("\n");
+        buff.append(expression.format(indent)).append("\n");
         for (int i = 0; i < cases.size(); i++) {
             Statement.indent(buff, indent);
             buff.append("case ");
@@ -74,48 +74,19 @@ public class Switch implements Statement {
                 if (j > 0) {
                     buff.append(", ");
                 }
-                buff.append(l.get(j).format());
+                buff.append(l.get(j).format(indent));
             }
             buff.append("\n");
             ArrayList<Statement> ls = lists.get(i);
             for (int j = 0; j < ls.size(); j++) {
-                buff.append(ls.get(j).format(indent + 4));
+                buff.append(ls.get(j).format(indent + Statement.INDENT_BLOCK));
             }
         }
         if (elseList != null && !elseList.isEmpty()) {
             Statement.indent(buff, indent);
             buff.append("else\n");
             for (Statement s : elseList) {
-                buff.append(s.format(indent + 4));
-            }
-        }
-        return buff.toString();
-    }
-
-    @Override
-    public String format() {
-        StringBuilder buff = new StringBuilder();
-        buff.append("switch ");
-        buff.append(expression.format()).append("\n");
-        for (int i = 0; i < cases.size(); i++) {
-            buff.append("case ");
-            ArrayList<Expression> l = cases.get(i);
-            for (int j = 0; j < l.size(); j++) {
-                if (j > 0) {
-                    buff.append(", ");
-                }
-                buff.append(l.get(j).format());
-            }
-            buff.append("\n");
-            ArrayList<Statement> ls = lists.get(i);
-            for (int j = 0; j < ls.size(); j++) {
-                buff.append(Statement.indent(ls.get(j).format()));
-            }
-        }
-        if (elseList != null && !elseList.isEmpty()) {
-            buff.append("else\n");
-            for (Statement s : elseList) {
-                buff.append(Statement.indent(s.format()));
+                buff.append(s.format(indent + Statement.INDENT_BLOCK));
             }
         }
         return buff.toString();

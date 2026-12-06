@@ -25,7 +25,7 @@ public class StringLiteral implements Expression {
 
     public static StringLiteral buildStringLiteral(String value, DataType type, Program program, boolean raw) {
         StringLiteral n = program.getStringLiteral(value);
-        if (n != null) {
+        if (n != null && n.raw == raw) {
             return n;
         }
         return new StringLiteral(value, type, program, raw);
@@ -137,18 +137,18 @@ public class StringLiteral implements Expression {
         }
         if (multiline) {
             buff.append('\n');
-            Statement.indent(buff, indent + 4);
+            Statement.indent(buff, indent + Statement.INDENT_CONT);
         }
         for (int i = 0; i < value.length(); i++) {
             int c = value.charAt(i);
             buff.append((char) c);
             if (c == '\n') {
-                Statement.indent(buff, indent + 4);
+                Statement.indent(buff, indent + Statement.INDENT_CONT);
             }
         }
         if (multiline) {
             buff.append('\n');
-            Statement.indent(buff, indent + 4);
+            Statement.indent(buff, indent + Statement.INDENT_CONT);
         }
         for (int i = 0; i < tickCount; i++) {
             buff.append('`');
@@ -273,7 +273,7 @@ public class StringLiteral implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

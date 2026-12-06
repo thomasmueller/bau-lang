@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.bau.parser.Parser2.TokenType;
 import org.bau.parser.expr.ArrayAccess;
 import org.bau.parser.expr.ArrayConstant;
 import org.bau.parser.expr.Borrow;
@@ -51,7 +50,7 @@ import org.bau.std.Std;
 
 public class Parser {
 
-    private static final boolean TEST_PARSER_2 = true;
+    private static final boolean TEST_PARSER_2 = false;
 
     enum TokenType {
         END,
@@ -60,6 +59,7 @@ public class Parser {
         INTEGER,
         HEX_INTEGER,
         STRING,
+        RAW_STRING,
         OPERATOR;
     }
 
@@ -1192,7 +1192,7 @@ public class Parser {
                 if (upperBound.canThrowException() != null) {
                     syntaxError("May not throw an exception here");
                 }
-                String rangeTypeName = "0.." + upperBound.format();
+                String rangeTypeName = "0.." + upperBound.format(0);
                 DataType t = functionContext.getType("", rangeTypeName);
                 if (t != null) {
                     return t;
@@ -1437,14 +1437,14 @@ public class Parser {
                     if (global) {
                         syntaxError("Global ranges are not allowed; they need to be in a function");
                     }
-                    if (!"0".equals(expr.format())) {
-                        syntaxError("Range needs to start from 0: '" + expr.format() + "'");
+                    if (!"0".equals(expr.format(0))) {
+                        syntaxError("Range needs to start from 0: '" + expr.format(0) + "'");
                     }
                     Expression upperBound = parseExpression();
                     if (upperBound.canThrowException() != null) {
                         syntaxError("May not throw an exception here");
                     }
-                    String rangeTypeName = "0.." + upperBound.format();
+                    String rangeTypeName = "0.." + upperBound.format(0);
                     DataType rangeType = functionContext.getType("", rangeTypeName);
                     if (rangeType == null) {
                         rangeType = DataType.newNumberType(rangeTypeName, 8);
@@ -1567,7 +1567,7 @@ public class Parser {
                 String identifier = identifierList.get(0);
                 if ("native".equals(identifier)) {
                     String s = token.trim();
-                    if (type != TokenType.STRING) {
+                    if (type != TokenType.STRING && type != TokenType.RAW_STRING) {
                         syntaxError("Native function call requires a string literal");
                     }
                     read();
@@ -1585,7 +1585,8 @@ public class Parser {
                         s = s.substring(index + 1).trim();
                     }
                     readEndOfStatement();
-                    target.add(new NativeCode(StringLiteral.newStringLiteral(s, false)));
+                    boolean raw = type == TokenType.RAW_STRING;
+                    target.add(new NativeCode(StringLiteral.newStringLiteral(s, raw)));
                     return;
                 }
                 if (m == null || m.isEmpty()) {
@@ -1764,7 +1765,7 @@ public class Parser {
             Assignment s = new Assignment();
             s.leftValue = left;
             if (left.isConstant()) {
-                syntaxError("Can not modify constant '" + left.format() + "'");
+                syntaxError("Can not modify constant '" + left.format(0) + "'");
             }
             if (matchOp("=")) {
                 Expression expr = parseExpression();
@@ -2028,7 +2029,7 @@ public class Parser {
             maybeZero = true;
         }
         if (maybeZero) {
-            syntaxError("Can not verify if value might be zero; division by zero is not allowed: " + expr.format());
+            syntaxError("Can not verify if value might be zero; division by zero is not allowed: " + expr.format(0));
         }
     }
 
@@ -2060,7 +2061,7 @@ public class Parser {
 
     private void verifyBounds(Assignment s) {
         if (s.leftValue instanceof ArrayAccess && !((ArrayAccess) s.leftValue).isBaseTypeArray()) {
-            syntaxError("Not an array: " + s.leftValue.format());
+            syntaxError("Not an array: " + s.leftValue.format(0));
         }
         if (!areTypesCompatible(s.value, s.leftValue.type())) {
             syntaxError("Incompatible types: " + s.value.type().format() + "; required: " + s.leftValue.type().format());
@@ -2116,7 +2117,7 @@ public class Parser {
             syntaxError("Can not verify if value is at least 0");
         }
         if (!smallerLen) {
-            syntaxError("Can not verify if value is smaller than '" + max.format() + "'");
+            syntaxError("Can not verify if value is smaller than '" + max.format(0) + "'");
         }
     }
 
@@ -2311,7 +2312,7 @@ public class Parser {
             if (checkComma) {
                 Expression last = call.args.get(call.args.size() - 1);
                 if (!last.isEasyToRead()) {
-                    syntaxError("Expected ',' after '" + last.format() + "' or parentheses around the expression, to make it easier to read");
+                    syntaxError("Expected ',' after '" + last.format(0) + "' or parentheses around the expression, to make it easier to read");
                 }
             }
             if (template != null && pi < template.parameters.size() && DataType.TYPE.equals(template.parameters.get(pi).type().name())) {
@@ -2382,7 +2383,7 @@ public class Parser {
                 }
                 if (checkComma) {
                     if (!p.isEasyToRead()) {
-                        syntaxError("Expected ',' before '" + p.format() + "' or parentheses around the expression, to make it easier to read");
+                        syntaxError("Expected ',' before '" + p.format(0) + "' or parentheses around the expression, to make it easier to read");
                     }
                 }
                 call.args.add(p);
@@ -2579,7 +2580,7 @@ public class Parser {
                 params.add(moduleVar);
                 args.add(moduleValue);
                 Variable sourceVar = new Variable(var.name() + ".source", strType);
-                StringLiteral sourceValue = StringLiteral.buildStringLiteral(p.format(), strType, program, false);
+                StringLiteral sourceValue = StringLiteral.buildStringLiteral(p.format(0), strType, program, false);
                 params.add(sourceVar);
                 args.add(sourceValue);
                 Variable astVar = new Variable(var.name() + ".ast", strType);
@@ -2725,7 +2726,7 @@ public class Parser {
             return true;
         }
         if (exprType.isNumber() || assignToType.isNumber()) {
-            if (expr.format().equals("0") && (assignToType.isCopyType() || assignToType.isNullable())) {
+            if (expr.format(0).equals("0") && (assignToType.isCopyType() || assignToType.isNullable())) {
                 // setting 0 to a nullable variable or value type is ok
                 return true;
             }
@@ -3428,7 +3429,7 @@ public class Parser {
             return autoClose;
         }
         ArrayList<String> list = functionContext.newVariablesList(stackPos);
-        String exceptString = except == null ? "" : except.format();
+        String exceptString = except == null ? "" : except.format(0);
         for (String name : list) {
             // do not close if we return it
             if (name.equals(exceptString)) {
@@ -3530,6 +3531,18 @@ public class Parser {
             Expression expr = program.getStringLiteral(n);
             if (expr == null) {
                 expr = StringLiteral.buildStringLiteral(n, type, program, false);
+            }
+            if (matchOp(".")) {
+                expr = parseFunctionOnLiteral(expr);
+            }
+            return expr;
+        } else if (type == TokenType.RAW_STRING) {
+            String n = token;
+            read();
+            DataType type = DataType.I8_TYPE.arrayType();
+            Expression expr = program.getStringLiteral(n);
+            if (expr == null) {
+                expr = StringLiteral.buildStringLiteral(n, type, program, true);
             }
             if (matchOp(".")) {
                 expr = parseFunctionOnLiteral(expr);
@@ -3848,7 +3861,7 @@ public class Parser {
                 needTest = false;
             }
             if (needTest) {
-                syntaxError("The expression '" + expr.format() + "' could be null here. You need to verify using 'if " + expr.format() + "' before accessing it.");
+                syntaxError("The expression '" + expr.format(0) + "' could be null here. You need to verify using 'if " + expr.format(0) + "' before accessing it.");
             }
         } else if (expr.type().memoryType() == MemoryType.OWNER) {
             // owners are known to _not_ be null, until they are cleared
@@ -3861,7 +3874,7 @@ public class Parser {
                 needTest = true;
             }
             if (!needTest) {
-                syntaxError("The expression '" + expr.format() + "' could be null here. You need to verify using 'if " + expr.format()
+                syntaxError("The expression '" + expr.format(0) + "' could be null here. You need to verify using 'if " + expr.format(0)
                         + "' before accessing it.");
             }
         }
@@ -4188,7 +4201,7 @@ public class Parser {
                 }
             }
             token = text.substring(begin, pos - len);
-            type = TokenType.STRING;
+            type = TokenType.RAW_STRING;
             token = StringLiteral.unindentRawMultiLineString(token);
         } else if (c == '\t') {
             syntaxError("Tab characters are not supported sorry");

@@ -52,11 +52,6 @@ public class NullValue implements Expression {
     }
 
     @Override
-    public String format() {
-        return "null";
-    }
-
-    @Override
     public String toC() {
         return "NULL";
     }
@@ -114,7 +109,7 @@ public class NullValue implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

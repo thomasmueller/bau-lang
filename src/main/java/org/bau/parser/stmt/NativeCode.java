@@ -54,10 +54,6 @@ public class NativeCode implements Statement {
         return buff.toString();
     }
 
-    public String format() {
-        return "native(" + nativeCode.format() + ")\n";
-    }
-
     @Override
     public void used(Program program) {
     }

@@ -83,11 +83,6 @@ public class Comment implements Statement, Section {
     }
 
     @Override
-    public String format() {
-        return formatSource();
-    }
-
-    @Override
     public String format(int indent) {
         // ignore the indentation
         return formatSource();

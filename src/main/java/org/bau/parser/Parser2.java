@@ -106,7 +106,7 @@ public class Parser2 {
             try {
                 while (matchOp("\n")) {
                     Comment comment = readLastComment();
-                    if (comment != null && !comment.format().trim().isEmpty()) {
+                    if (comment != null && !comment.format(0).trim().isEmpty()) {
                         getSourceFile().addSection(lastPos - 2, comment);
                     }
 //                    getSourceFile().addSection(lastPos - 1, new EmptyLine());
@@ -173,6 +173,7 @@ public class Parser2 {
                         }
                     } else if (matchOp("\n")) {
                         if (isGlobalScope) {
+int test;
                             EmptyLine empty = new EmptyLine();
                             topLevel.add(empty);
                         } else {
@@ -224,7 +225,7 @@ public class Parser2 {
 
         int test;
         Comment comment = readLastComment();
-        if (comment != null && !comment.format().trim().isEmpty()) {
+        if (comment != null && !comment.format(0).trim().isEmpty()) {
             getSourceFile().addSection(lastPos - 2, comment);
         }
 
@@ -720,7 +721,7 @@ public class Parser2 {
             read();
             if (matchOp("..")) {
                 Expression upperBound = parseExpression();
-                String rangeTypeName = "0 .. " + upperBound.format();
+                String rangeTypeName = "0 .. " + upperBound.format(0);
                 DataType newType = DataType.newNumberType(rangeTypeName, 8);
                 newType.maxValue = upperBound;
                 return newType;
@@ -862,8 +863,8 @@ public class Parser2 {
                     if (global) {
                         syntaxError("Global ranges are not allowed; they need to be in a function");
                     }
-                    if (!"0".equals(expr.format())) {
-                        syntaxError("Range needs to start from 0: '" + expr.format() + "'");
+                    if (!"0".equals(expr.format(0))) {
+                        syntaxError("Range needs to start from 0: '" + expr.format(0) + "'");
                     }
                     upperBound = parseExpression();
                     if (upperBound.canThrowException() != null) {
@@ -1067,7 +1068,7 @@ public class Parser2 {
             Assignment s = new Assignment();
             s.leftValue = left;
             if (left.isConstant()) {
-                syntaxError("Can not modify constant '" + left.format() + "'");
+                syntaxError("Can not modify constant '" + left.format(0) + "'");
             }
             if (matchOp("=")) {
                 Expression expr = parseExpression();
@@ -1219,13 +1220,13 @@ public class Parser2 {
             if (checkComma) {
                 Expression last = call.args.get(call.args.size() - 1);
                 if (!last.isEasyToRead()) {
-                    syntaxError("Expected ',' after '" + last.format() + "' or parentheses around the expression, to make it easier to read");
+                    syntaxError("Expected ',' after '" + last.format(0) + "' or parentheses around the expression, to make it easier to read");
                 }
             }
             Expression p = parseExpression();
             if (checkComma) {
                 if (!p.isEasyToRead()) {
-                    syntaxError("Expected ',' before '" + p.format() + "' or parentheses around the expression, to make it easier to read");
+                    syntaxError("Expected ',' before '" + p.format(0) + "' or parentheses around the expression, to make it easier to read");
                 }
             }
             call.commas.add(lastWasComma);
@@ -1841,6 +1842,14 @@ public class Parser2 {
                             l2++;
                         }
                         if (l2 == len) {
+                            break;
+                        }
+                    }
+                    // read until end of line
+                    while (true) {
+                        c = text.charAt(pos);
+                        pos++;
+                        if (c == '\n') {
                             break;
                         }
                     }

@@ -45,11 +45,6 @@ public class EmptyLine implements Statement, Section {
     }
 
     @Override
-    public String format() {
-        return "\n";
-    }
-
-    @Override
     public void collectTypes(HashSet<DataType> set, MemoryType memoryType) {
         throw new IllegalStateException();
     }

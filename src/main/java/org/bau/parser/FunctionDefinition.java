@@ -531,7 +531,7 @@ public class FunctionDefinition implements Section {
                 Variable v = (Variable) e;
                 parameters.set(i, v);
             } else {
-                program.syntaxError(fullName.module, var.location, "Expected a variable, got " + e.format());
+                program.syntaxError(fullName.module, var.location, "Expected a variable, got " + e.format(0));
             }
         }
     }

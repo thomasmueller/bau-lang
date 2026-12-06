@@ -56,19 +56,9 @@ public class For implements Statement {
     public String format(int indent) {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
-        buff.append("for " + variable + " := " + generator.format() + "\n");
+        buff.append("for " + variable + " := " + generator.format(indent) + "\n");
         for (Statement s : list) {
-            buff.append(s.format(indent + 4));
-        }
-        return buff.toString();
-    }
-
-    public String format() {
-        // TODO this is not correct if continue is used
-        StringBuilder buff = new StringBuilder();
-        buff.append("for " + variable + " := " + generator.format() + "\n");
-        for (Statement s : list) {
-            buff.append(Statement.indent(s.format()));
+            buff.append(s.format(indent + Statement.INDENT_BLOCK));
         }
         return buff.toString();
     }

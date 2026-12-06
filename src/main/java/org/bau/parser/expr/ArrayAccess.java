@@ -154,15 +154,6 @@ public class ArrayAccess implements Expression, LeftValue {
         return buff.toString();
     }
 
-    public String format() {
-        StringBuilder buff = new StringBuilder();
-        buff.append(base.format() + "[" + arrayIndex.format() + "]");
-        if (!checkBounds) {
-            buff.append("!");
-        }
-        return buff.toString();
-    }
-
     @Override
     public String toC() {
         StringBuilder buff = new StringBuilder();
@@ -304,7 +295,7 @@ public class ArrayAccess implements Expression, LeftValue {
     public LeftValue resolveTypes(FunctionContext context, Expression from) {
         Expression expr = resolveTypes(context);
         if (!(expr instanceof LeftValue)) {
-            context.getProgram().syntaxError(module, location, "Can not assign to expression '" + expr.format() + "'");
+            context.getProgram().syntaxError(module, location, "Can not assign to expression '" + expr.format(0) + "'");
             return this;
         }
         return (LeftValue) expr;
@@ -337,7 +328,7 @@ public class ArrayAccess implements Expression, LeftValue {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }

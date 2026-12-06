@@ -16,6 +16,8 @@ import org.bau.runtime.Memory;
 
 public interface Statement {
 
+    public static final int INDENT_BLOCK = 4, INDENT_CONT = 8;
+
     enum StatementResult {
         OK,
         BREAK,
@@ -131,8 +133,6 @@ public interface Statement {
     void optimize(ProgramContext context);
 
     String toC();
-
-    String format();
 
     String format(int indent);
 

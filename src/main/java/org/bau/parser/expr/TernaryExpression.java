@@ -65,13 +65,6 @@ public class TernaryExpression implements Expression {
         return "? :";
     }
 
-
-    @Override
-    public String format() {
-        // TODO
-        return "? :";
-    }
-
     @Override
     public DataType type() {
         return type;
@@ -225,7 +218,7 @@ public class TernaryExpression implements Expression {
     }
 
     public String toString() {
-        return format();
+        return format(0);
     }
 
 }
