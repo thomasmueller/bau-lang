@@ -6,6 +6,7 @@ Try it in the <a href="https://thomasmueller.github.io/bau-lang/">Playground</a>
 
 ## News
 
+* 2026-12-09: <a href="https://thomasmueller.github.io/bau-lang/qrcode.html">QR code generator</a> ported to HTML.
 * 2026-12-01: Work on multithreading support has started.
 * 2026-08-26: Intitialization of a list of variables (`a, b := 0`) is no longer supported, to simplify the parser, and because it prevents `a, b = b, a`.
 * 2026-08-21: <a href="https://thomasmueller.github.io/bau-lang/chess.html">Chess ported to Javascript</a>.

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1rem;
+      background: #fff;
+      color: #111;
+      font-family: system-ui, sans-serif;
+    }
+    main { max-width: 32rem; margin: 0 auto; }
+    h1 { font-size: 1.75rem; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 8rem;
+      padding: 0.75rem;
+      border: 1px solid #777;
+      border-radius: 0.25rem;
+      font: inherit;
+      font-size: 1rem;
+      resize: vertical;
+    }
+    canvas { display: block; max-width: 100%; height: auto; margin: 1rem auto 0; }
+    canvas[hidden] { display: none; }
+    #error { color: #a00; }
+    #error:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>QR Code Generator</h1>
+    <textarea id="text" aria-label="Text to encode" placeholder="Enter text or a URL" spellcheck="false"></textarea>
+    <canvas id="qr" role="img" aria-label="QR code for the entered text"></canvas>
+    <p id="error" role="status" aria-live="polite"></p>
+    <noscript>Enable JavaScript to generate QR codes. No internet connection is needed.</noscript>
+  </main>
+  <script>
+    "use strict";
+    // port of org.bau.stdlib.qrcode.QrCode
+    // UTF-8 byte mode, level M, mask 2.
+    const ECC_CODEWORDS_PER_RS_BLOCK = [
+      -1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24,
+      24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28,
+      28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28
+    ];
+    const ECC_BLOCK_COUNT = [
+      -1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11,
+      13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33,
+      35, 37, 38, 40, 43, 45, 47, 49
+    ];
+    const GF_EXP = new Uint8Array(256);
+    const GF_LOG = new Uint8Array(256);
+    for (let i = 0, x = 1; i < 256; i++) {
+      GF_EXP[i] = x;
+      x <<= 1;
+      if (x >= 256) x ^= 0x11d;
+    }
+    for (let i = 0; i < 255; i++) GF_LOG[GF_EXP[i]] = i;
+
+    function gfMultiply(x, y) {
+      return x === 0 || y === 0 ? 0 : GF_EXP[(GF_LOG[x] + GF_LOG[y]) % 255];
+    }
+
+    function getDataModuleCount(version) {
+      const size = version * 4 + 17;
+      let result = size * size - 223 - 2 * (size - 16);
+      if (version >= 2) {
+        const align = Math.floor(version / 7) + 1;
+        result -= 25 * align * align + 40 * (align - 1);
+        if (version >= 7) result -= 36;
+      }
+      return result;
+    }
+
+    function encodeCodewords(data, version) {
+      const blockCount = ECC_BLOCK_COUNT[version];
+      const eccLength = ECC_CODEWORDS_PER_RS_BLOCK[version];
+      const rawCodewords = Math.floor(getDataModuleCount(version) / 8);
+      const shortBlocks = blockCount - rawCodewords % blockCount;
+      const shortDataLength = Math.floor(rawCodewords / blockCount) - eccLength;
+      const coefficients = new Uint8Array(eccLength);
+      coefficients[eccLength - 1] = 1;
+      let root = 1;
+      for (let i = 0; i < eccLength; i++) {
+        for (let j = 0; j < eccLength; j++) {
+          coefficients[j] = gfMultiply(coefficients[j], root);
+          if (j + 1 < eccLength) coefficients[j] ^= coefficients[j + 1];
+        }
+        root = gfMultiply(root, 2);
+      }
+      const dataBlocks = [];
+      const eccBlocks = [];
+      for (let i = 0, offset = 0; i < blockCount; i++) {
+        const length = shortDataLength + (i < shortBlocks ? 0 : 1);
+        const block = data.slice(offset, offset + length);
+        offset += length;
+        const ecc = new Uint8Array(eccLength);
+        for (const b of block) {
+          const factor = b ^ ecc[0];
+          ecc.copyWithin(0, 1);
+          ecc[eccLength - 1] = 0;
+          for (let j = 0; j < eccLength; j++) {
+            ecc[j] ^= gfMultiply(coefficients[j], factor);
+          }
+        }
+        dataBlocks.push(block);
+        eccBlocks.push(ecc);
+      }
+      // interleave data first, then ECC; short blocks have no extra data byte.
+      const result = [];
+      for (let i = 0; i < dataBlocks[blockCount - 1].length; i++) {
+        for (const block of dataBlocks) {
+          if (i < block.length) result.push(block[i]);
+        }
+      }
+      for (let i = 0; i < eccLength; i++) {
+        for (const block of eccBlocks) result.push(block[i]);
+      }
+      return result;
+    }
+
+    function encodeText(text) {
+      const utf8 = new TextEncoder().encode(text);
+      let version;
+      let capacity;
+      let lengthBits;
+      for (version = 1; version <= 40; version++) {
+        capacity = 8 * (Math.floor(getDataModuleCount(version) / 8)
+          - ECC_CODEWORDS_PER_RS_BLOCK[version] * ECC_BLOCK_COUNT[version]);
+        lengthBits = version < 10 ? 8 : 16;
+        if (utf8.length < 2 ** lengthBits
+            && 4 + lengthBits + utf8.length * 8 <= capacity) break;
+      }
+      if (version > 40) {
+        throw new Error("Text too long: use at most 2,331 UTF-8 bytes (some characters use more than one byte).");
+      }
+      const data = new Uint8Array(capacity / 8);
+      let bitPos = 0;
+      function writeBits(length, value) {
+        for (let i = length - 1; i >= 0; i--, bitPos++) {
+          data[bitPos >>> 3] |= ((value >>> i) & 1) << (7 - (bitPos & 7));
+        }
+      }
+      writeBits(4, 4);
+      writeBits(lengthBits, utf8.length);
+      for (const b of utf8) writeBits(8, b);
+      writeBits(Math.min(4, capacity - bitPos), 0);
+      writeBits((8 - bitPos % 8) % 8, 0);
+      for (let pad = 0xec; bitPos < capacity; pad ^= 0xec ^ 0x11) {
+        writeBits(8, pad);
+      }
+
+      const size = version * 4 + 17;
+      const modules = new Uint8Array(size * size);
+      const functional = new Uint8Array(size * size);
+      function setFunctionModule(x, y, value) {
+        modules[x + y * size] = Number(value);
+        functional[x + y * size] = 1;
+      }
+      for (let i = 0; i < size; i++) {
+        setFunctionModule(6, i, i % 2 === 0);
+        setFunctionModule(i, 6, i % 2 === 0);
+      }
+      for (let i = 0; i < 3; i++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          for (let dy = -4; dy <= 4; dy++) {
+            const x = dx + 3 + (i & 1) * (size - 7);
+            const y = dy + 3 + (i >> 1) * (size - 7);
+            if (x >= 0 && x < size && y >= 0 && y < size) {
+              const distance = Math.max(Math.abs(dx), Math.abs(dy));
+              setFunctionModule(x, y, distance !== 2 && distance !== 4);
+            }
+          }
+        }
+      }
+      if (version > 1) {
+        const align = Math.floor(version / 7) + 2;
+        const step = Math.floor((version * 8 + align * 3 + 5) / (align * 4 - 4)) * 2;
+        const positions = [6];
+        for (let i = align - 1, pos = size - 7; i >= 1; i--, pos -= step) {
+          positions[i] = pos;
+        }
+        for (let i = 0; i < align; i++) {
+          for (let j = 0; j < align; j++) {
+            if ((i === 0 && j === 0) || (i === 0 && j === align - 1)
+                || (j === 0 && i === align - 1)) continue;
+            for (let dy = -2; dy <= 2; dy++) {
+              for (let dx = -2; dx <= 2; dx++) {
+                setFunctionModule(positions[i] + dx, positions[j] + dy,
+                  Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+              }
+            }
+          }
+        }
+      }
+      const mask = 2;
+      let remainder = mask;
+      for (let i = 0; i < 10; i++) {
+        remainder = (remainder << 1) ^ ((remainder >>> 9) * 0x537);
+      }
+      const formatBits = ((mask << 10) | remainder) ^ 0x5412;
+      for (let i = 0; i < 15; i++) {
+        let x = 8;
+        let y = i;
+        if (i >= 9) {
+          x = 14 - i;
+          y = 8;
+        } else if (i === 8) {
+          x = 7;
+        } else if (i >= 6) {
+          y++;
+        }
+        const bit = (formatBits >>> i) & 1;
+        setFunctionModule(x, y, bit);
+        setFunctionModule(i >= 8 ? 8 : size - 1 - i,
+          i >= 8 ? size - 15 + i : 8, bit);
+      }
+      setFunctionModule(8, size - 8, true);
+      if (version >= 7) {
+        remainder = version;
+        for (let i = 0; i < 12; i++) {
+          remainder = (remainder << 1) ^ ((remainder >>> 11) * 0x1f25);
+        }
+        const versionBits = (version << 12) | remainder;
+        for (let i = 0; i < 18; i++) {
+          const a = size - 11 + i % 3;
+          const b = Math.floor(i / 3);
+          const bit = (versionBits >>> i) & 1;
+          setFunctionModule(a, b, bit);
+          setFunctionModule(b, a, bit);
+        }
+      }
+      const codewords = encodeCodewords(data, version);
+      let dataBit = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let y0 = 0; y0 < size; y0++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const y = ((right + 1) & 2) === 0 ? size - 1 - y0 : y0;
+            if (!functional[x + y * size] && dataBit < codewords.length * 8) {
+              modules[x + y * size] = (codewords[dataBit >>> 3] >>> (7 - (dataBit & 7))) & 1;
+              dataBit++;
+            }
+          }
+        }
+      }
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (x % 3 === 0 && !functional[x + y * size]) modules[x + y * size] ^= 1;
+        }
+      }
+      return { size, modules };
+    }
+
+    const input = document.getElementById("text");
+    const canvas = document.getElementById("qr");
+    const error = document.getElementById("error");
+    let currentQr;
+
+    function draw() {
+      if (!currentQr) return;
+      const { size, modules } = currentQr;
+      const border = 4;
+      const pixels = size + border * 2;
+      const ratio = window.devicePixelRatio || 1;
+      const available = Math.min(480, canvas.parentElement.clientWidth);
+      const scale = Math.max(1, Math.floor(available * ratio / pixels));
+      canvas.width = canvas.height = pixels * scale;
+      canvas.style.width = (canvas.width / ratio) + "px";
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = "#000";
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (modules[x + y * size]) {
+            context.fillRect((x + border) * scale, (y + border) * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    function update() {
+      try {
+        currentQr = encodeText(input.value);
+        draw();
+        canvas.hidden = false;
+        error.textContent = "";
+      } catch (e) {
+        currentQr = null;
+        canvas.hidden = true;
+        error.textContent = e.message;
+      }
+    }
+    input.addEventListener("input", update);
+    window.addEventListener("resize", draw);
+    update();
+  </script>
+</body>
+</html>
