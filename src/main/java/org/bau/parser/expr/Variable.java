@@ -135,10 +135,6 @@ public class Variable implements Expression, LeftValue {
         return name;
     }
 
-    public String format() {
-        return name;
-    }
-
     public String declarationToC() {
         StringBuilder buff = new StringBuilder();
         DataType t = type();

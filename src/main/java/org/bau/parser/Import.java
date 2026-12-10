@@ -33,7 +33,7 @@ public class Import implements Section {
         StringBuilder buff = new StringBuilder();
         buff.append("import ");
         buff.append(moduleName);
-        if (!moduleName.endsWith("." + moduleIdentifier)) {
+        if (!moduleName.equals(moduleIdentifier) && !moduleName.endsWith("." + moduleIdentifier)) {
             buff.append(": ");
             buff.append(moduleIdentifier);
         }

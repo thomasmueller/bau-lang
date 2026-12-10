@@ -109,7 +109,6 @@ public class Parser2 {
                     if (comment != null && !comment.format(0).trim().isEmpty()) {
                         getSourceFile().addSection(lastPos - 2, comment);
                     }
-//                    getSourceFile().addSection(lastPos - 1, new EmptyLine());
                 }
                 if (type == TokenType.END) {
                     break;
@@ -126,37 +125,6 @@ public class Parser2 {
             }
         }
         int topLevelPos = -1;
-
-        int todo;
-        // demo.bau: comments in functions are fine
-        // but commends at top-level might belong to a function or to main statements
-//        if (lastComment != null) {
-//            target.add(readLastComment());
-//        }
-
-        /*
-
-        if (lastComment != null) {
-            target.add(readLastComment());
-            if (matchOp("\n") && indent > minIndent) {
-                return;
-            }
-        }
-        if (matchOp("\n") && indent > minIndent) {
-            EmptyLine empty = new EmptyLine();
-            target.add(empty);
-            return;
-        } else {
-            // empty line with comment
-            if (lastComment != null) {
-                target.add(readLastComment());
-            }
-        }
-
-         */
-
-
-
         while (true) {
             try {
                 while (true) {
@@ -166,18 +134,15 @@ public class Parser2 {
                             matchOp("\n");
                         } else {
                             // keep together with next section
-                            // break;
                             if (!matchOp("\n")) {
                                 break;
                             }
                         }
                     } else if (matchOp("\n")) {
                         if (isGlobalScope) {
-int test;
                             EmptyLine empty = new EmptyLine();
                             topLevel.add(empty);
                         } else {
-                            // break;
                             getSourceFile().addSection(lastPos - 2, new EmptyLine());
                         }
                     } else {
@@ -222,13 +187,10 @@ int test;
         def.topLevel = true;
         def.list = topLevel;
         getSourceFile().addSection(topLevelPos, def);
-
-        int test;
         Comment comment = readLastComment();
         if (comment != null && !comment.format(0).trim().isEmpty()) {
             getSourceFile().addSection(lastPos - 2, comment);
         }
-
         return program;
     }
 
@@ -546,11 +508,6 @@ int test;
         // clear comment after setting pos
         readLastComment();
         read();
-
-        // do not stop on an empty line or comment
-//        int todoThisIsStrange;
-//        lastIndent += 4;
-
         if (functionOnType) {
             callType = readTypeInThisModule();
             if (!matchOp(".")) {
@@ -574,6 +531,12 @@ int test;
         def.callType = callType;
         def.setLocation(sourceFile, location);
         currentFunctionDefinition = def;
+        if (callType != null) {
+            Variable thisVar = new Variable("this", callType);
+            // "this" can not be re-assigned
+            thisVar.setConstantValue(null);
+            def.parameters.add(thisVar);
+        }
         template = parseFunctionDeclarationArguments(template, def);
 
         while (true) {
@@ -737,8 +700,10 @@ int test;
         }
         DataType t = DataType.newUndefined(new FullName(moduleName, name));
         if (matchOp("(")) {
+            t.parameterTypes = new ArrayList<>();
             while(true) {
-                readType(true, true);
+                DataType t2 = readType(true, true);
+                t.parameterTypes.add(t2);
                 if (matchOp(")")) {
                     break;
                 } else if (matchOp(",")) {
@@ -829,19 +794,14 @@ int test;
             }
             String m = module;
             ArrayList<String> identifierList = new ArrayList<>();
-            while (true) {
-                String identifier1 = readIdentifier();
-                if (identifier1.equals("fun")) {
-                    if ("main".equals(currentFunctionDefinition.getFullName().name)) {
-                        syntaxError("Trying to define a function inside the main function. Note that any statement starts the main function implicitly.");
-                    }
-                    syntaxError("Trying to define a function inside a function");
+            String identifier1 = readIdentifier();
+            if (identifier1.equals("fun")) {
+                if ("main".equals(currentFunctionDefinition.getFullName().name)) {
+                    syntaxError("Trying to define a function inside the main function. Note that any statement starts the main function implicitly.");
                 }
-                identifierList.add(identifier1);
-//                if (!matchOp(",")) {
-                    break;
-//                }
+                syntaxError("Trying to define a function inside a function");
             }
+            identifierList.add(identifier1);
             DataType targetType = null;
             if (type == TokenType.IDENTIFIER) {
                 targetType = readType(true);
@@ -873,6 +833,7 @@ int test;
                 }
                 Assignment s = new Assignment();
                 for (String identifier : identifierList) {
+                    s.explicitType = targetType;
                     s.initial = true;
                     s.isGlobalScope = global;
                     s.value = expr;
@@ -900,6 +861,7 @@ int test;
                 }
                 String identifier = identifierList.get(0);
                 Assignment s = new Assignment();
+                s.explicitType = targetType;
                 s.isConstant = true;
                 s.isGlobalScope = isGlobalScope;
                 s.initial = true;
@@ -907,7 +869,6 @@ int test;
                 boolean global = isGlobalScope;
                 Variable v = new Variable(module, identifier, global, DataType.UNKNOWN);
                 s.leftValue = v;
-                s.type = DataType.UNKNOWN;
                 readEndOfStatement(s);
                 target.add(s);
                 return;
@@ -1297,6 +1258,9 @@ int test;
     }
 
     private void parseThrow(ArrayList<Statement> target) {
+        if (currentFunctionDefinition == null) {
+            syntaxError("Throw outside of a function");
+        }
         if (currentFunctionDefinition.exceptionType == null) {
             syntaxError("This method does not throw an exception (local exceptions are not supported)");
         }
@@ -1821,7 +1785,6 @@ int test;
             } else if (c == '#') {
                 // comment
                 pos++;
-                boolean isLineComment = startOfLine;
                 startOfLine = false;
                 c = text.charAt(pos);
                 if (c == '#') {
@@ -1846,7 +1809,7 @@ int test;
                         }
                     }
                     // read until end of line
-                    while (true) {
+                    while (pos < text.length()) {
                         c = text.charAt(pos);
                         pos++;
                         if (c == '\n') {
@@ -1875,17 +1838,10 @@ int test;
                         lastComment = new Comment(comment);
                     }
                 }
-//                if (isLineComment) {
-                // if (indent > 0) {
-                    // if the comment is on a separate line
-                    type = TokenType.OPERATOR;
-                    token = "\n";
-                    return;
-//                } else {
-//                    System.out.println("not a line comment: " + text.substring(lastPos, pos) + ".");
-//
-//
-//                }
+                // if the comment is on a separate line
+                type = TokenType.OPERATOR;
+                token = "\n";
+                return;
             } else {
                 startOfLine = false;
                 break;

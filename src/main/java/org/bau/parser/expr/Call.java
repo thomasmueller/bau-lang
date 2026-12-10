@@ -305,7 +305,7 @@ public class Call implements Statement, Expression, LeftValue {
             if (a instanceof StringLiteral) {
                 String s = ((StringLiteral) a).value;
                 s = s.replace("%", "%%");
-                b2.append(StringLiteral.escape(s));
+                b2.append(StringLiteral.escape(s, true));
             } else {
                 switch (a.type().name()) {
                 case "i8":

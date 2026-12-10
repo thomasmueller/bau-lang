@@ -34,7 +34,7 @@ public class Templates {
                             p.read();
                             p.read();
                             pos = p.pos;
-                            buff.append(" '" + StringLiteral.escape(r) + "' ");
+                            buff.append(" '" + StringLiteral.escape(r, false) + "' ");
                         } else if (next.startsWith(".fieldCount") && !Character.isJavaIdentifierPart(next.charAt(11))) {
                             p.read();
                             p.read();
@@ -44,12 +44,12 @@ public class Templates {
                             p.read();
                             p.read();
                             pos = p.pos;
-                            buff.append(" '" + StringLiteral.escape(String.join(",", getFields(r, false, program))) + "' ");
+                            buff.append(" '" + StringLiteral.escape(String.join(",", getFields(r, false, program)), false) + "' ");
                         } else if (next.startsWith(".fieldTypes") && !Character.isJavaIdentifierPart(next.charAt(11))) {
                             p.read();
                             p.read();
                             pos = p.pos;
-                            buff.append(" '" + StringLiteral.escape(String.join(",", getFields(r, true, program))) + "' ");
+                            buff.append(" '" + StringLiteral.escape(String.join(",", getFields(r, true, program)), false) + "' ");
                         } else {
                             // do not replace anything else
                             buff.append(raw.replace(f, r));

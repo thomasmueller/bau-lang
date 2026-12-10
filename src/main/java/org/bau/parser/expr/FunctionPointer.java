@@ -89,10 +89,6 @@ public class FunctionPointer implements Expression {
         return function.toString();
     }
 
-    public String format() {
-        return function.toString();
-    }
-
     @Override
     public void used(Program program) {
         program.getFunctionById(function.getFunctionId()).used(program);

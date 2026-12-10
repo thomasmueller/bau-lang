@@ -76,7 +76,7 @@ public class StringLiteral implements Expression {
         return this;
     }
 
-    public static String escape(String s) {
+    public static String escape(String s, boolean forC) {
         byte[] utf8 = s.getBytes(StandardCharsets.UTF_8);
         StringBuilder buff = new StringBuilder();
         for (byte b : utf8) {
@@ -91,7 +91,7 @@ public class StringLiteral implements Expression {
                 } else {
                     buff.append(String.format("\\x%02x", (int) c));
                 }
-            } else if (c == '\"') {
+            } else if (forC && c == '\"') {
                 buff.append("\\\"");
             } else if (c == '\'') {
                 buff.append("\\'");
@@ -107,7 +107,7 @@ public class StringLiteral implements Expression {
     public static String quote(String s) {
         StringBuilder buff = new StringBuilder();
         buff.append('\'');
-        buff.append(escape(s));
+        buff.append(escape(s, false));
         buff.append('\'');
         return buff.toString();
     }
@@ -160,13 +160,6 @@ public class StringLiteral implements Expression {
     public String format(int indent) {
         if (raw) {
             return quoteRaw(value, indent);
-        }
-        return quote(value);
-    }
-
-    public String format() {
-        if (raw) {
-            return quoteRaw(value, 0);
         }
         return quote(value);
     }

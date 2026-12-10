@@ -150,9 +150,12 @@ public class If implements Statement {
                     throw new AssertionError();
                 }
                 Statement elif = elseList.get(0);
+                String elifString = elif.format(indent);
+                int start = elifString.indexOf("if");
                 // el + if = elif
                 Statement.indent(buff, indent);
-                buff.append("el" + elif.format(indent + Statement.INDENT_BLOCK));
+                elifString = "el" + elifString.substring(start);
+                buff.append(elifString);
             } else {
                 Statement.indent(buff, indent);
                 buff.append("else\n");

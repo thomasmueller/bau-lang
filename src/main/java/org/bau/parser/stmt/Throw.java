@@ -49,6 +49,7 @@ public class Throw implements Statement {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
         buff.append("throw " + expr.format(indent));
+        buff.append("\n");
         return buff.toString();
     }
 

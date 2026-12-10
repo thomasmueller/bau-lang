@@ -34,6 +34,8 @@ public class Assignment implements Statement {
     private String catchLabel;
 
     public LeftValue leftValue;
+    // the type in the source code (or null)
+    public DataType explicitType;
     public DataType type;
     public boolean initial;
     public boolean isConstant;
@@ -240,6 +242,10 @@ public class Assignment implements Statement {
         StringBuilder buff = new StringBuilder();
         Statement.indent(buff, indent);
         buff.append(leftValue.format(indent));
+        if (explicitType != null) {
+            buff.append(' ');
+            buff.append(explicitType.format());
+        }
         if (isConstant) {
             buff.append(" : ");
         } else if (initial) {
@@ -255,29 +261,6 @@ public class Assignment implements Statement {
         if (upperBound != null) {
             buff.append(" .. ");
             buff.append(upperBound.format(indent));
-        }
-        buff.append("\n");
-        return buff.toString();
-    }
-
-    public String format() {
-        StringBuilder buff = new StringBuilder();
-        buff.append(leftValue.format(0));
-        if (isConstant) {
-            buff.append(" : ");
-        } else if (initial) {
-            buff.append(" := ");
-        } else if (modify != null) {
-            buff.append(' ');
-            buff.append(modify);
-            buff.append("= ");
-        } else {
-            buff.append(" = ");
-        }
-        buff.append(value.format(0));
-        if (upperBound != null) {
-            buff.append(" .. ");
-            buff.append(upperBound.format(0));
         }
         buff.append("\n");
         return buff.toString();

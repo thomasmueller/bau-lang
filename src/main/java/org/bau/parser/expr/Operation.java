@@ -435,10 +435,6 @@ public class Operation implements Expression {
         return format(0, false, indent);
     }
 
-    public String format() {
-        return format(0, false, 0);
-    }
-
     public String format(int parentPrecedence, boolean isRightChild, int indent) {
         int prec = getPrecedence(operator);
         boolean needsParens = false;

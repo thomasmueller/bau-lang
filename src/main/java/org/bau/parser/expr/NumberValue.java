@@ -91,10 +91,6 @@ public class NumberValue implements Expression {
         return text;
     }
 
-    public String format() {
-        return text;
-    }
-
     @Override
     public boolean isEasyToRead() {
         return true;

@@ -50,7 +50,7 @@ import org.bau.std.Std;
 
 public class Parser {
 
-    private static final boolean TEST_PARSER_2 = false;
+    private static final boolean TEST_PARSER_2 = true;
 
     enum TokenType {
         END,
@@ -147,7 +147,8 @@ public class Parser {
                 // System.out.println("-----------------");
 //                System.out.println(debug);
 //
-                Parser p3 = new Parser(new Program(Map.of()), "", debug, -1);
+                ;
+                Parser p3 = new Parser(new Program(program.getOriginalModules()), "", debug, -1);
                 Program p3p = p3.parse();
                 cCode = p3p.toC();
 
@@ -155,6 +156,7 @@ public class Parser {
             } catch (Throwable e) {
                 int test;
                 e.printStackTrace(System.out);
+                cCode = "ERROR";
             }
         }
 
@@ -221,7 +223,7 @@ public class Parser {
             if (cCode != null) {
                 String cCode2 = prog.toC();
                 int test;
-                if (!debug.trim().equals(this.text.trim())) {
+                if (debug != null && !debug.trim().equals(this.text.trim())) {
                     System.out.println("\nreformatted ------------------ \n" + text);
                     System.out.println("\n------------- to \n" + debug);
                     System.out.println("");
@@ -266,7 +268,6 @@ public class Parser {
     }
 
     private void syntaxError(String message, Exception e) {
-        // e.printStackTrace(System.out);
         program.syntaxError(module, lastPos + posOffset, message);
     }
 

@@ -316,23 +316,8 @@ public class FunctionDefinition implements Section {
         return comments;
     }
 
-    public String toHeaderString() {
-        if (header != null) {
-            return header;
-        }
+    public String toHeaderNameParamsString() {
         StringBuilder buff = new StringBuilder();
-        if (comments != null) {
-            buff.append(Comment.formatSource(comments));
-        }
-        buff.append("fun ");
-        if (macro) {
-            buff.append("macro ");
-        } else if (forLoop) {
-            buff.append("for ");
-        }
-        if (callType != null) {
-            buff.append(callType.format()).append('.');
-        }
         buff.append(fullName.name);
         buff.append('(');
         int first = callType == null ? 0 : 1;
@@ -367,6 +352,27 @@ public class FunctionDefinition implements Section {
             buff.append(" throws ");
             buff.append(exceptionType.format());
         }
+        return buff.toString();
+    }
+
+    public String toHeaderString() {
+        if (header != null) {
+            return header;
+        }
+        StringBuilder buff = new StringBuilder();
+        if (comments != null) {
+            buff.append(Comment.formatSource(comments));
+        }
+        buff.append("fun ");
+        if (macro) {
+            buff.append("macro ");
+        } else if (forLoop) {
+            buff.append("for ");
+        }
+        if (callType != null) {
+            buff.append(callType.format()).append('.');
+        }
+        buff.append(toHeaderNameParamsString());
         return buff.toString();
     }
 

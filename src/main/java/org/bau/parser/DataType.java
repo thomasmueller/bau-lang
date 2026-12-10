@@ -74,6 +74,7 @@ public class DataType implements Section {
 
     // templates
     public ArrayList<String> parameters;
+    public ArrayList<DataType> parameterTypes;
     public String template;
 
     // function pointers
@@ -311,9 +312,18 @@ public class DataType implements Section {
         if (memoryType == MemoryType.OWNER) {
             buff.append(" owned");
         }
+        if (!traitNames.isEmpty()) {
+            buff.append(" : ");
+            for (int i = 0; i < traitNames.size(); i++) {
+                if (i > 0) {
+                    buff.append(", ");
+                }
+                buff.append(traitNames.get(i).getFullName());
+            }
+        }
         if (traitDefinition != null) {
             if (!traitDefinition.requiredTraitNames.isEmpty()) {
-                buff.append(": ");
+                buff.append(" : ");
                 for (int i = 0; i < traitDefinition.requiredTraitNames.size(); i++) {
                     if (i > 0) {
                         buff.append(", ");
@@ -328,7 +338,7 @@ public class DataType implements Section {
                     continue;
                 }
                 Statement.indent(buff, Statement.INDENT_BLOCK);
-                buff.append(def.format());
+                buff.append(def.toHeaderNameParamsString());
                 buff.append("\n");
             }
         } else if (enumExpressions != null) {
@@ -381,6 +391,18 @@ public class DataType implements Section {
                 }
                 i++;
                 buff.append(p);
+            }
+            buff.append(')');
+        }
+        if (parameterTypes != null) {
+            buff.append('(');
+            int i = 0;
+            for (DataType p : parameterTypes) {
+                if (i > 0) {
+                    buff.append(", ");
+                }
+                i++;
+                buff.append(p.format());
             }
             buff.append(')');
         }

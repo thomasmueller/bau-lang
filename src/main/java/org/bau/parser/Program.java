@@ -93,6 +93,8 @@ public class Program {
 
     HashMap<String, FunctionDefinition> uncompiledFunctions = new HashMap<>();
 
+    Map<String, String> originalModules;
+
     {
         // TODO move println to std
         FunctionDefinition f = new FunctionDefinition(new FullName("", "println"), 0);
@@ -103,6 +105,7 @@ public class Program {
     }
 
     public Program(Map<String, String> modules) {
+        this.originalModules = modules;
         for (Entry<String, String> m : modules.entrySet()) {
             this.addSourceFile(m.getKey(), m.getValue());
         }
@@ -836,7 +839,7 @@ public class Program {
             if (literal.isUsed()) {
                 String s = literal.value;
                 byte[] data = s.getBytes(StandardCharsets.UTF_8);
-                buff.append(Statement.indent("string_" + id + " = str_const(\"" + StringLiteral.escape(s) + "\", " + data.length + ");\n"));
+                buff.append(Statement.indent("string_" + id + " = str_const(\"" + StringLiteral.escape(s, true) + "\", " + data.length + ");\n"));
             }
         }
         for (long id : arrayConstantsMap.keySet()) {
@@ -1454,6 +1457,10 @@ public class Program {
             }
         }
         return this;
+    }
+
+    Map<String, String> getOriginalModules() {
+        return originalModules;
     }
 
 }
