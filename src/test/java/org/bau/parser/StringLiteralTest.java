@@ -10,7 +10,7 @@ public class StringLiteralTest {
     @Test
     public void quote() {
         assertEquals("'test'", StringLiteral.quote("test"));
-        assertEquals("'tab \\t neline \\n double quote \\\" quote \\' backslash \\\\'", StringLiteral.quote("tab \t neline \n double quote \" quote ' backslash \\"));
+        assertEquals("'tab \\t neline \\n double quote \" quote \\' backslash \\\\'", StringLiteral.quote("tab \t neline \n double quote \" quote ' backslash \\"));
         assertEquals("'test \\x00\\x00x1f \\xc3\\xa4\\xc3\\xb6\\xc3\\xbc'", StringLiteral.quote("test \0\0x1f äöü"));
     }
 

@@ -42,10 +42,10 @@ public class TestStringLiterals {
                 """,
                 new Parser("""
                         println(```
-                            for i := range(1, 10)
-                                println(i)
-                            println(``backtick ` ``)
-                            ```)
+                                for i := range(1, 10)
+                                    println(i)
+                                println(``backtick ` ``)
+                                ```)
                         """).parse().format());
     }
 
