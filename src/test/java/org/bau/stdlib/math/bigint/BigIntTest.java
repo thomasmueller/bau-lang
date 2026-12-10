@@ -2,6 +2,7 @@ package org.bau.stdlib.math.bigint;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.math.BigInteger;
@@ -296,6 +297,24 @@ public class BigIntTest {
                 throw e;
             }
         }
+        BigInteger divisor = BigInteger.ONE.shiftLeft(126).add(BigInteger.ONE);
+        BigInteger dividend = divisor.shiftLeft(1).subtract(BigInteger.ONE);
+        assertDivision(dividend, divisor);
+        divisor = BigInteger.ONE.shiftLeft(63).add(BigInteger.ONE);
+        dividend = divisor.shiftLeft(1).subtract(BigInteger.ONE);
+        assertDivision(dividend, divisor);
+        divisor = BigInteger.ONE.shiftLeft(126).add(BigInteger.ONE);
+        dividend = divisor.shiftLeft(32).subtract(BigInteger.ONE);
+        assertDivision(dividend, divisor);
+        divisor = BigInteger.ONE.shiftLeft(126).add(BigInteger.ONE);
+        dividend = divisor.shiftLeft(1).subtract(BigInteger.ONE);
+        BigInt actual = BigInt.valueOf(dividend.toString()).remainder(BigInt.valueOf(divisor.toString()));
+        assertEquals(dividend.remainder(divisor).toString(), actual.toString());
+    }
+
+    private static void assertDivision(BigInteger dividend, BigInteger divisor) {
+        BigInt actual = BigInt.valueOf(dividend.toString()).divide(BigInt.valueOf(divisor.toString()));
+        assertEquals(dividend + " / " + divisor, dividend.divide(divisor).toString(), actual.toString());
     }
 
     @Test
@@ -382,6 +401,23 @@ public class BigIntTest {
         assertEquals("" + Integer.MAX_VALUE, BigInt.valueOf(Integer.MAX_VALUE).toString());
         assertEquals("" + Long.MIN_VALUE, BigInt.valueOf(Long.MIN_VALUE).toString());
         assertEquals("" + Long.MAX_VALUE, BigInt.valueOf(Long.MAX_VALUE).toString());
+        long boundary = -(1L << 32);
+        for (long value = boundary - 1; value <= boundary + 1; value++) {
+            assertEquals(Long.toString(value), BigInt.valueOf(value).toString());
+        }
+    }
+
+    @Test
+    public void parse() {
+        String[] values = { "-1", "-0", "12345", "-12345", "-4294967296", "-9223372036854775808",
+                "-170141183460469231731687303715884105729" };
+        for (String value : values) {
+            assertEquals(new BigInteger(value).toString(), BigInt.valueOf(value).toString());
+        }
+        String[] invalid = { "12a3", "", "-", "+5" };
+        for (String value : invalid) {
+            assertNull("input: " + value, BigInt.valueOf(value));
+        }
     }
 
     public void performanceMultiply() {

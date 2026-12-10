@@ -25,10 +25,19 @@ public class Int128 {
 
     public static Int128 valueOf(String string) {
         if (string.startsWith("-")) {
-            return valueOf(string.substring(1)).negate();
+            Int128 n = valueOf(string.substring(1));
+            if (n == null) {
+                return null;
+            }
+            return n.negate();
+        } else if (string.isEmpty()) {
+            return null;
         }
         Int128 x = Int128.valueOf(0);
-        for(char c : string.toCharArray()) {
+        for (char c : string.toCharArray()) {
+            if (c < '0' || c > '9') {
+                return null;
+            }
             x = x.multiply(Int128.valueOf(10));
             x = x.add(Int128.valueOf((int) (c - '0')));
         }

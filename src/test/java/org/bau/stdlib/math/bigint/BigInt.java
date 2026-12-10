@@ -15,7 +15,7 @@ public class BigInt implements Comparable<BigInt> {
             this.data = new int[] { };
             this.negative = false;
         } else if (value < 0) {
-            if (value >= (long) Integer.MIN_VALUE << 1) {
+            if (value > (long) Integer.MIN_VALUE << 1) {
                 this.data = new int[] { (int) -value };
             } else if (value > Long.MIN_VALUE) {
                 this.data = new int[] { (int) -value, (int) ((-value) >>> 32) };
@@ -381,8 +381,20 @@ public class BigInt implements Comparable<BigInt> {
     }
 
     public static BigInt valueOf(String string) {
+        if (string.startsWith("-")) {
+            BigInt n = valueOf(string.substring(1));
+            if (n == null) {
+                return null;
+            }
+            return n.negate();
+        } else if (string.isEmpty()) {
+            return null;
+        }
         BigInt x = BigInt.valueOf(0);
         for (char c : string.toCharArray()) {
+            if (c < '0' || c > '9') {
+                return null;
+            }
             x = x.multiply(BigInt.valueOf(10));
             x = x.add(BigInt.valueOf((int) (c - '0')));
         }
@@ -462,6 +474,17 @@ public class BigInt implements Comparable<BigInt> {
             }
             long t = (un[j + n - 1] & 0xffffffffL) - carry;
             un[j + n - 1] = (int) t;
+            if (t < 0) {
+                // can still be one too high
+                qhat--;
+                carry = 0;
+                for (int i = 0; i < n - 1; i++) {
+                    long s = (un[i + j] & 0xffffffffL) + (vn[i] & 0xffffffffL) + carry;
+                    un[i + j] = (int) s;
+                    carry = s >>> 32;
+                }
+                un[j + n - 1] += (int) carry;
+            }
             q[j] = (int) qhat;
         }
         return new BigInt(q, false);
@@ -514,7 +537,7 @@ public class BigInt implements Comparable<BigInt> {
     }
 
     // ways to arrange 'r' items from 'n'
-    // where order does matter (eg. arranging letters).
+    // where order doesn't matter (eg. picking lottery numbers).
     public static BigInt combinations(int n, int r) {
         // n! / (r!(n-r)!)
         if (r < 0 || r > n) {
@@ -530,7 +553,7 @@ public class BigInt implements Comparable<BigInt> {
     }
 
     // ways to choose 'r' items from 'n'
-    // where order doesn't matter (eg. picking lottery numbers).
+    // where order does matter (eg. arranging letters).
     public static BigInt permutations(int n, int r) {
         // n! / (n-r)!
         if (r < 0 || r > n) {

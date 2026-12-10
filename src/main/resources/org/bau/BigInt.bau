@@ -74,7 +74,7 @@ fun newBigInt(value int) bigInt
     if value == 0 
         return bigInt()
     elif value < 0 
-        if value >= MIN_I32 << 1
+        if value > MIN_I32 << 1
             x : bigInt()
             x.data = i32[1]
             x.data[0] = -value
@@ -213,7 +213,7 @@ fun add(a i32[], b i32[]) bigInt
     res.data = r2
     return res
 
-# subion
+# substraction
 fun bigInt.sub(other bigInt) bigInt
     if data.len == 0
         return other.neg()
@@ -397,6 +397,16 @@ fun bigInt.div(other bigInt) bigInt
             carry = (p >> 32) - arithmeticRightShift(t, 32)
         t : (un[j + n - 1] & 0xffffffff) - carry
         un[j + n - 1] = int(t)
+        if t < 0
+            qhat -= 1
+            carry = 0
+            i := 0
+            loop i < n - 1
+                s : (un[i + j] & 0xffffffff) + (vn[i] & 0xffffffff) + carry
+                un[i + j] = int(s)
+                carry = s >> 32
+                i += 1
+            un[j + n - 1] += int(carry)
         q[j] = int(qhat)
         j -= 1
     res : bigInt()
