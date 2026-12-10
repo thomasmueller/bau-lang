@@ -16,10 +16,12 @@ public class IntroSort {
         sort(a, c, 0, a.length);
     }
 
+    // from: including; to: excluding
     public static <T> void sort(T[] a, Comparator<T> c, int from, int to) {
         quicksort(a, c, from, to - 1, 0);
     }
 
+    // low and high: including
     private static <T> void quicksort(T a[], Comparator<T> c, int low, int high, int depth) {
         if (high - low < 30) {
             InsertionSort.insertionSort(a, low, high, c);
@@ -51,7 +53,7 @@ public class IntroSort {
             l++;
             h--;
         }
-        if (swapCount < 3 && InsertionSort.isSorted(a, low, high, c)) {
+        if (swapCount < 3 && InsertionSort.isSorted(a, low, high + 1, c)) {
             return;
         }
         quicksort(a, c, low, pi, depth + 1);

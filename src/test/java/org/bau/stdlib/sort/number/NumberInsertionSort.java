@@ -2,9 +2,9 @@ package org.bau.stdlib.sort.number;
 
 public class NumberInsertionSort {
 
-    public static <T> boolean isSorted(long[] d, int left, int right) {
-        for(int i = right - 1; i > left; i--) {
-            if (d[i] > d[i + 1]) {
+    public static boolean isSorted(long[] d, int from, int to) {
+        for (int i = from + 1; i < to; i++) {
+            if (d[i - 1] > d[i]) {
                 return false;
             }
         }
@@ -24,7 +24,7 @@ public class NumberInsertionSort {
     public static <T> void binaryInsertionSort(long[] d, int left, int right) {
         for (int i = left + 1; i <= right; i++) {
             long x = d[i];
-            int ins = binarySearch(d, x, left, i - 1);
+            int ins = binarySearchMax(d, x, left, i - 1);
             for (int j = i - 1; j >= ins; j--) {
                 d[j + 1] = d[j];
             }
@@ -32,7 +32,7 @@ public class NumberInsertionSort {
         }
     }
 
-    public static <T> int binarySearch(long[] d, long x, int from, int to) {
+    public static <T> int binarySearchMax(long[] d, long x, int from, int to) {
         while (from <= to) {
             int m = (from + to) >>> 1;
             if (x >= d[m]) {

@@ -1,6 +1,7 @@
 package org.bau.stdlib.collections;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayDeque;
@@ -9,6 +10,30 @@ import java.util.Random;
 import org.junit.Test;
 
 public class DequeTest {
+
+    @Test
+    public void addRemove() {
+        Deque<Integer> d = new Deque<>(10);
+        for (int i = 0; i < 11; i++) {
+            d.add(i);
+        }
+        for (int i = 0; i < 11; i++) {
+            assertEquals(Integer.valueOf(i), d.remove());
+        }
+        assertNull(d.remove());
+    }
+
+    @Test
+    public void addFirstRemove() {
+        Deque<Integer> d = new Deque<>(10);
+        for (int i = 0; i <= 10; i++) {
+            d.addFirst(i);
+        }
+        for (int i = 10; i >= 0; i--) {
+            assertEquals(Integer.valueOf(i), d.remove());
+        }
+        assertNull(d.remove());
+    }
 
     @Test
     public void random() {

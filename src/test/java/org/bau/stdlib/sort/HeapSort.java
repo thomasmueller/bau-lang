@@ -17,6 +17,7 @@ public class HeapSort {
         sort(a, c, 0, a.length);
     }
 
+    // from: including; to: excluding
     public static <T> void sort(T[] a, Comparator<T> c, int from, int to) {
         int len = to - from;
         for (int k = 1; k >= 0; k--) {

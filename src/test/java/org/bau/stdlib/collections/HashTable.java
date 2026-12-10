@@ -131,7 +131,8 @@ public class HashTable<K, V> {
     public static class HashMapIterator<K, V> implements Iterator<Entry<K, V>> {
         private final K[] keys;
         private final V[] values;
-        private int current;
+        // such that current++ will set it to 0
+        private int current = -1;
 
         HashMapIterator(K[] keys, V[] values) {
             this.keys = keys;

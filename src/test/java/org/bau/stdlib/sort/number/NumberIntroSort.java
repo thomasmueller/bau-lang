@@ -41,7 +41,7 @@ public class NumberIntroSort {
             l++;
             h--;
         }
-        if (swapCount == 0 && NumberInsertionSort.isSorted(a, low, high)) {
+        if (swapCount == 0 && NumberInsertionSort.isSorted(a, low, high + 1)) {
             return;
         }
         quicksort(a, low, pi, depth + 1);

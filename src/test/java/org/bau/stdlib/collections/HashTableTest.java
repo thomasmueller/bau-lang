@@ -10,6 +10,7 @@ import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.Random;
 
+import org.bau.stdlib.collections.HashTable.HashMapIterator;
 import org.junit.Test;
 
 public class HashTableTest {
@@ -72,6 +73,20 @@ public class HashTableTest {
         }
         long time = System.currentTimeMillis() - start;
         System.out.println("time: " + time + " ms " + dummy);
+    }
+
+    @Test
+    public void iterator() {
+        HashTable<Integer, String> list = new HashTable<>();
+        list.put(0, "Hello");
+        list.put(1, "World");
+        HashMapIterator<Integer, String> it = list.iterator();
+        int count = 0;
+        while (it.hasNext()) {
+            it.next();
+            count++;
+        }
+        assertEquals(2, count);
     }
 
     @Test

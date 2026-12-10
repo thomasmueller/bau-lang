@@ -17,7 +17,7 @@ public class Sieve<K, V> implements Cache<K, V> {
     private int maxSize;
 
     Sieve(int maxSize) {
-        this.maxSize = maxSize;
+        this.maxSize = Math.max(1, maxSize);
         head = new Value<>();
         hand = head;
         head.next = head;
@@ -36,6 +36,11 @@ public class Sieve<K, V> implements Cache<K, V> {
 
     @Override
     public synchronized void put(K key, V value) {
+        Value<K, V> v = map.get(key);
+        if (v != null) {
+            v.value = value;
+            return;
+        }
         if (map.size() >= maxSize) {
             while (true) {
                 if (hand == head) {
@@ -52,7 +57,7 @@ public class Sieve<K, V> implements Cache<K, V> {
             removeFromQueue(old);
             map.remove(old.key);
         }
-        Value<K, V> v = new Value<>();
+        v = new Value<>();
         v.key = key;
         v.value = value;
         addToQueue(head, v);

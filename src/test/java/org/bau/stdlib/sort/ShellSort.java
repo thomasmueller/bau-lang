@@ -16,7 +16,8 @@ public class ShellSort<T> {
     }
 
     public static <T> void sort(T[] a, Comparator<T> c, int from, int to) {
-        int h = 16, gap = 1;
+        long h = 16;
+        int gap = 1;
         while (to - from > h / 16) {
             h = h + h + h / 4 + 16;
         }

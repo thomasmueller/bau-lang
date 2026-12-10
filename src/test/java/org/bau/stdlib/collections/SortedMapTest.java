@@ -100,6 +100,10 @@ public class SortedMapTest {
     public void randomOps(SortedMap<Integer, Long> myMap) {
         boolean findError = false;
         int smallestIndex = Integer.MAX_VALUE;
+        myMap.put(1, 10L);
+        assertEquals(1, myMap.size());
+        myMap.clear();
+        assertEquals(0, myMap.size());
         nextSeed: for (int seed = 1; seed <= 1; seed++) {
             // System.out.println("seed: " + seed);
             Random random = new Random(seed);

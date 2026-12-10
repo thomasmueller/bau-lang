@@ -12,7 +12,7 @@ public class Deque<T> {
     }
 
     public boolean addFirst(T value) {
-        if (size == array.length) {
+        if (size + 1 == array.length) {
             grow();
         }
         head = (head - 1 + array.length) % array.length;
@@ -22,7 +22,7 @@ public class Deque<T> {
     }
 
     public boolean add(T value) {
-        if (size == array.length) {
+        if (size + 1 == array.length) {
             grow();
         }
         array[tail] = value;
@@ -57,11 +57,7 @@ public class Deque<T> {
         return size == 0;
     }
 
-    public boolean isFull() {
-        return size == array.length;
-    }
-
-    public Object size() {
+    public int size() {
         return size;
     }
 

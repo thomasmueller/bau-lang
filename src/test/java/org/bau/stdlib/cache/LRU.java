@@ -9,14 +9,15 @@ public class LRU<K, V> implements Cache<K, V> {
     private int maxSize;
 
     LRU(int maxSize) {
-        this.maxSize = maxSize;
+        this.maxSize = Math.max(1, maxSize);
         head = new Value<>();
         head.next = head;
         head.prev = head;
     }
 
     void setMaxSize(int maxSize) {
-        this.maxSize = maxSize;
+        this.maxSize = Math.max(1, maxSize);
+        evictIfNeeded(this.maxSize);
     }
 
     @Override
@@ -32,23 +33,38 @@ public class LRU<K, V> implements Cache<K, V> {
 
     public void remove(K key) {
         Value<K, V> v = map.remove(key);
-        if (v == null) {
-            return;
+        if (v != null) {
+            removeFromQueue(v);
         }
-        removeFromQueue(v);
     }
 
     @Override
     public synchronized void put(K key, V value) {
-        Value<K, V> v = new Value<>();
+        Value<K, V> v = map.get(key);
+        if (v != null) {
+            v.value = value;
+            removeFromQueue(v);
+            addToQueue(v);
+            return;
+        }
+        if (maxSize <= 0) {
+            return;
+        }
+        evictIfNeeded(maxSize - 1);
+        v = new Value<>();
         v.key = key;
         v.value = value;
         addToQueue(v);
         map.put(key, v);
-        if (map.size() > maxSize) {
-            Value<K, V> old = head.prev;
-            removeFromQueue(old);
-            map.remove(old.key);
+    }
+
+    private void evictIfNeeded(int max) {
+        while (map.size() > max) {
+            Value<K, V> lru = head.prev;
+            if (lru != head) {
+                removeFromQueue(lru);
+                map.remove(lru.key);
+            }
         }
     }
 

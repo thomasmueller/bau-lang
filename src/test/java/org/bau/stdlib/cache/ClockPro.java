@@ -18,7 +18,7 @@ public class ClockPro<K, V> implements Cache<K, V> {
     private int countHot;
 
     ClockPro(int maxSize) {
-        this.maxSize = maxSize;
+        this.maxSize = Math.max(1, maxSize);
         this.maxSizeCold = maxSize;
         this.maxSizeTest = maxSize * 2;
         handHot = new Value<>(null, null);
@@ -62,28 +62,23 @@ public class ClockPro<K, V> implements Cache<K, V> {
     }
 
     private void evict() {
-        toString();
-        while (countHot + countCold > maxSize) {
+        while (countHot + countCold >= maxSize) {
             runHandCold();
         }
-        toString();
     }
 
     private void runHandCold() {
         Value<K, V> m = handCold;
-        toString();
         if (!m.hot && m.value != null) {
             if (m.hit) {
                 m.hot = true;
                 m.hit = false;
                 countCold--;
                 countHot++;
-                toString();
             } else {
                 m.value = null;
                 countCold--;
                 countTest++;
-                toString();
                 while (countTest > maxSizeTest) {
                     runHandTest();
                 }
@@ -96,11 +91,9 @@ public class ClockPro<K, V> implements Cache<K, V> {
     }
 
     void runHandHot() {
-        toString();
         if (handHot == handTest) {
             runHandTest();
         }
-        toString();
         Value<K, V> m = handHot;
         if (m.hot) {
             if (m.hit) {
@@ -112,15 +105,12 @@ public class ClockPro<K, V> implements Cache<K, V> {
             }
         }
         handHot = handHot.next;
-        toString();
     }
 
     void runHandTest() {
-        toString();
         if (handTest == handCold) {
             runHandCold();
         }
-        toString();
         if (handTest.key == null) {
             handTest = handTest.next;
         }
@@ -130,13 +120,11 @@ public class ClockPro<K, V> implements Cache<K, V> {
             metaDelete(handTest);
             handTest = prev;
             countTest--;
-            toString();
             if (maxSizeCold > 1) {
                 maxSizeCold--;
             }
         }
         handTest = handTest.next;
-        toString();
     }
 
     @Override
@@ -144,7 +132,6 @@ public class ClockPro<K, V> implements Cache<K, V> {
         Value<K, V> val = map.get(key);
         if (val != null) {
             if (val.value != null) {
-                // TODO adjust memory usage
                 val.value = value;
                 val.hit = true;
                 return;
@@ -166,7 +153,6 @@ public class ClockPro<K, V> implements Cache<K, V> {
             metaAdd(val);
             countCold++;
         }
-        toString();
     }
 
     private void removeFromQueue(Value<K, V> v) {

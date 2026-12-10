@@ -4,6 +4,7 @@ public class BitField {
 
     private final long[] data;
 
+    // size is rounded to the next 64
     public BitField(int len) {
         data = new long[(len + 63) / 64];
     }

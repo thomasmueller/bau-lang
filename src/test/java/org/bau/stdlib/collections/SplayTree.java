@@ -132,6 +132,7 @@ public class SplayTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
     @Override
     public void clear() {
         root = null;
+        size = 0;
     }
 
     private static class Node<K, V> {

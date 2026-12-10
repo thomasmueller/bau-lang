@@ -43,25 +43,23 @@ public class BTree implements SortedMap<String, String> {
 
     @Override
     public int size() {
-        // TODO Auto-generated method stub
+        // BUG: not implemented - always returns 0. TODO: track the number of entries.
         return 0;
     }
 
     @Override
     public void clear() {
-        // TODO Auto-generated method stub
-
+        // BUG: not implemented - does nothing. TODO: reset root, pages and fileCount.
     }
 
     @Override
     public void remove(String key) {
-        // TODO Auto-generated method stub
-
+        // BUG: not implemented - does nothing. TODO: remove the entry (put(key, null)) and fix up pages.
     }
 
     @Override
     public String higherKey(String key) {
-        // TODO Auto-generated method stub
+        // BUG: not implemented - always returns null. TODO: use Page.getNextKey() on the root path.
         return null;
     }
 
@@ -76,6 +74,9 @@ public class BTree implements SortedMap<String, String> {
         if (key == null) {
             throw new NullPointerException();
         }
+        // BUG: the root page is never registered in `pages` (see field initializer),
+        // so pages.get("root") in the private put() returns null and this throws an NPE.
+        // TODO: register the root page in `pages` (e.g. pages.put("root", root) in the constructor).
         put("root", key, value);
     }
 
