@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.Base64;
 import java.util.BitSet;
 import java.util.Random;
 
@@ -22,6 +23,26 @@ public class QrCodeTest {
                 ImageIO.write(toImage(qr, 13, 1), "png", new File("qr" + i + "-mask" + m + ".png"));
             }
         }
+    }
+
+    @Test
+    public void standardBlockInterleaving() {
+        String text = "The quick brown fox jumps over the lazy dog. ".repeat(3).substring(0, 123);
+        // Standard version 8, level M, mask 2 matrix, packed least-significant bit first.
+        BitSet expected = BitSet.valueOf(Base64.getDecoder().decode(
+                "f4ofPwX9g7zTo5cLdvWKzA3W7SojJtel29Xffw9DN2jsjuKL4F9VVVVVf4DuLp5TAH28+oe8fASmnpQX"
+                + "KsAvLzNah2wl9KA+uZx9+1wq+SbyqkQuxITbPOLFM+5avFJhTYnauJFvsOEhPd6GNfjskby0waIstHjEyew0"
+                + "lbE/7v32J7ElH9aVfuL6q91vixk27oGIUOlwzZp1KTKW2HPi5XcTf57/9jjC2AgXgPQiOorPJwXnZ0mVOV"
+                + "hi5IKX85amjBc6RX4LWZLPUQgVF3fKHaXhzk0vGAa4pqkuCImdOG9MTZdSzb0ftIFYPmQKs0+HikS6gQ/HKNG"
+                + "Hvn8Bcp7ociL9QQBV8FUOygXjWo3d9fn8pP+3aybIDjFT19BLQxP6IPwRY02DfwEUaTDiAQ=="));
+        QrCode code = QrCode.encodeText(text);
+        assertEquals(49, code.getSize());
+        BitSet actual = new BitSet();
+        for (int i = 0; i < code.getSize() * code.getSize(); i++) {
+            actual.set(i, code.getModule(i % code.getSize(), i / code.getSize()));
+        }
+        assertEquals(expected, actual);
+        assertEquals(text, QrCode.decodeText((BitSet) expected.clone(), 49));
     }
 
     @Test

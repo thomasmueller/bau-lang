@@ -290,15 +290,18 @@ public class QrCode {
             System.arraycopy(ecc, 0, block, block.length - blockEccLen, ecc.length);
             blocks[i] = block;
         }
-        // interleave
         byte[] result = new byte[rawCodewords];
-        for (int i = 0, k = 0; i < blocks[blocks.length - 1].length; i++) {
-            for (int j = 0; j < blocks.length; j++) {
-                if (i >= blocks[j].length) {
-                    continue;
+        int k = 0;
+        for (int i = 0; i <= shortBlockLen - blockEccLen; i++) {
+            for (byte[] block : blocks) {
+                if (i < block.length - blockEccLen) {
+                    result[k++] = block[i];
                 }
-                result[k] = blocks[j][i];
-                k++;
+            }
+        }
+        for (int i = 0; i < blockEccLen; i++) {
+            for (byte[] block : blocks) {
+                result[k++] = block[block.length - blockEccLen + i];
             }
         }
         return result;
@@ -474,12 +477,16 @@ public class QrCode {
             blocks[i] = new byte[shortBlockLen + (i < shortBlocks ? 0 : 1)];
         }
         int k = 0;
-        for (int i = 0; i < blocks[blocks.length - 1].length; i++) {
-            for (int j = 0; j < blocks.length; j++) {
-                if (i >= blocks[j].length) {
-                    continue;
+        for (int i = 0; i <= shortBlockLen - blockEccLen; i++) {
+            for (byte[] block : blocks) {
+                if (i < block.length - blockEccLen) {
+                    block[i] = codewords[k++];
                 }
-                blocks[j][i] = codewords[k++];
+            }
+        }
+        for (int i = 0; i < blockEccLen; i++) {
+            for (byte[] block : blocks) {
+                block[block.length - blockEccLen + i] = codewords[k++];
             }
         }
         byte[] result = new byte[blocks.length * blocks[0].length - blockEccLen];
