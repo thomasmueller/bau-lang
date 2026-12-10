@@ -13,7 +13,7 @@ fun main()
     depth := minDepth
     loop depth <= maxDepth
         iterations := 1 << (maxDepth - depth + minDepth)
-        check := 0;
+        check := 0
         i := 1
         loop i <= iterations
             t := with(depth)

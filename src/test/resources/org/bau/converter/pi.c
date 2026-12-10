@@ -708,7 +708,7 @@ org_bau_BigInt_bigInt org_bau_BigInt_newBigInt_1(int64_t value) {
         return _t0;
     } else {
         if (value < 0) {
-            if (value >= -4294967296) {
+            if (value > -4294967296) {
                 org_bau_BigInt_bigInt x = org_bau_BigInt_bigInt_0();
                 i32_array* _t1 = i32_array_new(1);
                 _incUseStack(_t1);
@@ -1065,8 +1065,22 @@ org_bau_BigInt_bigInt org_bau_BigInt_bigInt_div_2(org_bau_BigInt_bigInt this, or
         int64_t t = (un->data[idx_2(( j + n ) - 1, _arrayLen(un))] & 4294967295) - carry;
         int64_t _t24 = int_1(t);
         un->data[idx_2(( j + n ) - 1, _arrayLen(un))] = _t24;
-        int64_t _t25 = int_1(qhat);
-        q->data[idx_2(j, _arrayLen(q))] = _t25;
+        if (t < 0) {
+            qhat = qhat - 1;
+            carry = 0;
+            int64_t i = 0;
+            while (i < ( n - 1 )) {
+                int64_t s = (un->data[idx_2(i + j, _arrayLen(un))] & 4294967295) + (vn->data[i] & 4294967295) + carry;
+                int64_t _t25 = int_1(s);
+                un->data[idx_2(i + j, _arrayLen(un))] = _t25;
+                carry = shiftRight_int_2(s, 32);
+                i = i + 1;
+            }
+            int64_t _t26 = int_1(carry);
+            un->data[idx_2(( j + n ) - 1, _arrayLen(un))] += _t26;
+        }
+        int64_t _t27 = int_1(qhat);
+        q->data[idx_2(j, _arrayLen(q))] = _t27;
         j = j - 1;
     }
     org_bau_BigInt_bigInt res = org_bau_BigInt_bigInt_0();
@@ -1517,7 +1531,7 @@ fun bigInt.signum() int
 get the signum
 
 fun bigInt.sub(other bigInt) bigInt
-subion
+substraction
 
 fun bigInt.toInt() int
 get the int value (at most 32 bits)

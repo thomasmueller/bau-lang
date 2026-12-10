@@ -5,7 +5,7 @@ import org.bau.Exception
 fun print(x int) throws exception
     if x > 5
         throw newException('Value too large')
-    println('x = ' x);
+    println('x = ' x)
 
 i := 0
 loop i <= 10

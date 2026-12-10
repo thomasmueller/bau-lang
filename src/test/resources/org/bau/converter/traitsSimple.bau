@@ -38,7 +38,7 @@ fun main()
     mem.array = int[10]
     r Reader : mem
     # r.read()
-    println('write 10');
+    println('write 10')
     w Writer : mem
     put(w, 10)
     mem.pos = 0

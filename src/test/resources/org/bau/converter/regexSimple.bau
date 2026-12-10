@@ -70,7 +70,7 @@ fun parse(regex i8[]) List(Token) throws exception
             t.ttype = tokenType.END
             result.add(t)
             i += 1
-            continue;
+            continue
         if c == ord('.')
             t.ttype = tokenType.ANY
         elif c == ord('\\')
@@ -105,7 +105,7 @@ fun parse(regex i8[]) List(Token) throws exception
         result.add(t)
         break i + 1 >= regex.len
         i += 1
-        c = regex[i];
+        c = regex[i]
         if c == ord('+')
             t.max = 9999
         elif c == ord('*')
@@ -142,7 +142,7 @@ fun parse(regex i8[]) List(Token) throws exception
         else
             i -= 1
         i += 1
-    return result;
+    return result
 
 fun matchStar(t Token, list List(Token), rp int, text i8[], tp int, max int) int throws exception
     result := -1

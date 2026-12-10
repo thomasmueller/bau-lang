@@ -51,6 +51,8 @@ fun main()
     assert(newBigInt(256).shiftLeft(100).len() == 109)
     # toStr
     println(newBigInt(1234).shiftLeft(100).mul(newBigInt(5678).shiftLeft(100)).toStr())
+    println(newBigInt(-(1 << 32)).toStr())
 
 ## Expected
 11259255661683342732106639778226391631287398650794192985050056753152
+-4294967296

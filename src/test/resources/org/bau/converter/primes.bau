@@ -37,7 +37,7 @@ fun primeSum2(limit int) int
     sieve : int[len]
     if sieve.len <= 0
         return 0
-    m := 0..sieve.len
+    m := 0 .. sieve.len
     i := 3
     loop i * i <= limit
         next := i >> 6

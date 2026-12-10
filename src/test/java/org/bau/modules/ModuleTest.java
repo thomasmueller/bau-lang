@@ -137,9 +137,11 @@ public class ModuleTest {
         modules.put("test.Input", """
                 trait Input
                     read() int
-                type MemoryInput: Input
+
+                type MemoryInput : Input
                     pos int
                     mem i8[]
+
                 fun MemoryInput.read() int
                     result : mem[pos]
                     pos += 1
@@ -148,10 +150,13 @@ public class ModuleTest {
         Program prog = new Parser(modules, """
                 import test.Input
                     Input
+
                 type NullFile : Input
                     size int
+
                 fun NullFile.read() int
                     return 0
+
                 fun main()
                     x : NullFile()
                     y Input := x

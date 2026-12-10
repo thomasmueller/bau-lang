@@ -8,7 +8,7 @@ fun square(x int) int throws exception
     return x * x
 
 fun main()
-    x := square(3_000_000_001);
+    x := square(3_000_000_001)
     println(x)
     catch e
         println(e.message)
