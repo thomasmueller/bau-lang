@@ -24,28 +24,31 @@ public class RegexSimple {
 
     public static String replaceAll(String text, String regex, String replacement) {
         StringBuilder buff = new StringBuilder();
-        while (true) {
+        while (!text.isEmpty()) {
             int[] pair = find(text, regex);
             if (pair == null) {
                 buff.append(text);
-                return buff.toString();
+                break;
             }
             buff.append(text.substring(0, pair[0]) + replacement);
             text = text.substring(pair[1]);
         }
+        return buff.toString();
     }
 
+    // keeps trailing empty sequences; e.g. split("a,", ",") returns two entries
     public static String[] split(String text, String regex) {
         ArrayList<String> list = new ArrayList<>();
-        while (true) {
+        while (!text.isEmpty()) {
             int[] pair = find(text, regex);
             if (pair == null) {
                 list.add(text);
-                return list.toArray(new String[list.size()]);
+                break;
             }
             list.add(text.substring(0, pair[0]));
             text = text.substring(pair[1]);
         }
+        return list.toArray(new String[list.size()]);
     }
 
     public static boolean matches(String text, String regex) {

@@ -15,7 +15,7 @@ public class SimpleMathTest {
 
     static final double[] SPECIAL_VALUES = new double[] {
             0, 0.1, 0.5, 0.7, 1.0, 1.5, Math.PI / 2,
-            2, 3, Math.PI, Math.PI * 2, 1e20, Double.POSITIVE_INFINITY
+            2, 3, Math.PI, Math.PI * 2, 9e18, Double.POSITIVE_INFINITY
     };
 
     static {

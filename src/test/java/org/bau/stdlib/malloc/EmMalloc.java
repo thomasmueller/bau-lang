@@ -30,7 +30,7 @@ public class EmMalloc {
     }
 
     public int malloc(int size) {
-        if (size == 0) {
+        if (size <= 0) {
             return 0;
         }
         size = (size + (ALIGN_SIZE - 1)) & ~(ALIGN_SIZE - 1);

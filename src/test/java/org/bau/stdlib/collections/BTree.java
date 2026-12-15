@@ -5,10 +5,10 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
-public class BTree implements SortedMap<String, String> {
+public class BTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
 
-    Page root = new Page(false);
-    HashMap<String, Page> pages = new HashMap<>();
+    Page<K, V> root = new Page<K, V>(false);
+    HashMap<String, Page<K, V>> pages = new HashMap<>();
     private int maxFileSize = 10;
     private int fileCount;
 
@@ -16,11 +16,16 @@ public class BTree implements SortedMap<String, String> {
         return "" + fileCount++;
     }
 
-    public String get(String key) {
+    BTree() {
+        pages.put("root", new Page<K, V>(false)) ;
+    }
+
+    @Override
+    public V get(K key) {
         if (key == null) {
             throw new IllegalArgumentException("key must not be null");
         }
-        Page root = this.root;
+        Page<K, V> root = this.root;
         while (true) {
             if (!root.isInnerNode()) {
                 int index = root.getKeyIndex(key);
@@ -34,7 +39,7 @@ public class BTree implements SortedMap<String, String> {
                 index = -index - 2;
             }
             index++;
-            String fileName = root.getChildValue(index);
+            String fileName = root.getChild(index);
             root = pages.get(fileName);
             // continue with the new file
         }
@@ -43,6 +48,7 @@ public class BTree implements SortedMap<String, String> {
 
     @Override
     public int size() {
+
         // BUG: not implemented - always returns 0. TODO: track the number of entries.
         return 0;
     }
@@ -53,12 +59,12 @@ public class BTree implements SortedMap<String, String> {
     }
 
     @Override
-    public void remove(String key) {
+    public void remove(K key) {
         // BUG: not implemented - does nothing. TODO: remove the entry (put(key, null)) and fix up pages.
     }
 
     @Override
-    public String higherKey(String key) {
+    public K higherKey(K key) {
         // BUG: not implemented - always returns null. TODO: use Page.getNextKey() on the root path.
         return null;
     }
@@ -70,13 +76,10 @@ public class BTree implements SortedMap<String, String> {
      * @param key the key
      * @param value the value
      */
-    public void put(String key, String value) {
+    public void put(K key, V value) {
         if (key == null) {
             throw new NullPointerException();
         }
-        // BUG: the root page is never registered in `pages` (see field initializer),
-        // so pages.get("root") in the private put() returns null and this throws an NPE.
-        // TODO: register the root page in `pages` (e.g. pages.put("root", root) in the constructor).
         put("root", key, value);
     }
 
@@ -88,19 +91,19 @@ public class BTree implements SortedMap<String, String> {
      * @param value (DELETED if we need to put that, or null to remove the entry)
      * @return the file name of the root (different than the passed file name, if the file was copied)
      */
-    private void put(String rootFileName, String key, String value) {
+    private void put(String rootFileName, K key, V value) {
         String fileName = rootFileName;
-        Page file = pages.get(fileName);
+        Page<K, V> page = pages.get(fileName);
         ArrayList<String> parents = new ArrayList<>();
-        String k = key;
+        K k = key;
         while (true) {
-            int index = file.getKeyIndex(k);
-            if (!file.isInnerNode()) {
+            int index = page.getKeyIndex(k);
+            if (!page.isInnerNode()) {
                 if (index >= 0) {
                     if (value == null) {
-                        file.removeRecord(index);
+                        page.removeRecord(index);
                     } else {
-                        file.setValue(index, value);
+                        page.setValue(index, value);
                     }
                 } else {
                     // not found
@@ -108,7 +111,7 @@ public class BTree implements SortedMap<String, String> {
                         // nothing to do
                         return;
                     }
-                    file.insertRecord(-index - 1, k, value);
+                    page.insertValue(-index - 1, k, value);
                 }
                 break;
             }
@@ -117,15 +120,15 @@ public class BTree implements SortedMap<String, String> {
                 index = -index - 2;
             }
             index++;
-            fileName = file.getChildValue(index);
-            file = pages.get(fileName);
+            fileName = page.getChild(index);
+            page = pages.get(fileName);
             // continue with the new file
         }
-        pages.put(fileName, file);
-        splitOrMerge(fileName, file, parents);
+        pages.put(fileName, page);
+        splitOrMerge(fileName, page, parents);
     }
 
-    private void splitOrMerge(String fileName, Page file, ArrayList<String> parents) {
+    private void splitOrMerge(String fileName, Page<K, V> file, ArrayList<String> parents) {
         int size = file.values.size();
         if (size > maxFileSize && file.canSplit()) {
             split(fileName, file, parents);
@@ -134,7 +137,7 @@ public class BTree implements SortedMap<String, String> {
         }
     }
 
-    private void merge(String fileName, Page file, ArrayList<String> parents) {
+    private void merge(String fileName, Page<K, V> file, ArrayList<String> parents) {
         if (file.getValueCount() > 0) {
             return;
         }
@@ -143,12 +146,12 @@ public class BTree implements SortedMap<String, String> {
             return;
         }
         String parentFileName = parents.remove(parents.size() - 1);
-        Page parentFile = pages.get(parentFileName);
+        Page<K, V> parentFile = pages.get(parentFileName);
         for (int i = 0; i < parentFile.getValueCount(); i++) {
-            String pf = parentFile.getChildValue(i);
+            String pf = parentFile.getChild(i);
             if (pf.equals(fileName)) {
                 if (parentFile.getValueCount() == 1) {
-                    parentFile = new Page(false);
+                    parentFile = new Page<K, V>(false);
                     if (!parentFileName.startsWith("root")) {
                         String newParentFileName = "leaf" + parentFileName.substring("leaf".length());
                         pages.put(newParentFileName, parentFile);
@@ -171,20 +174,20 @@ public class BTree implements SortedMap<String, String> {
     }
 
     private void updateChildFileName(String fileName, String oldChild, String newChild) {
-        Page file = pages.get(fileName);
+        Page<K, V> file = pages.get(fileName);
         for (int i = 0; i < file.getValueCount(); i++) {
-            if (file.getChildValue(i).equals(oldChild)) {
-                file.setValue(i, newChild);
+            if (file.getChild(i).equals(oldChild)) {
+                file.setChild(i, newChild);
                 pages.put(fileName, file);
                 return;
             }
         }
     }
 
-    private void split(String fileName, Page file, ArrayList<String> parents) {
-        List<String> keys = new ArrayList<>(file.getKeys());
+    private void split(String fileName, Page<K, V> file, ArrayList<String> parents) {
+        List<K> keys = new ArrayList<>(file.getKeys());
         String parentFileName, newFileName1, newFileName2;
-        Page parentFile, newFile1, newFile2;
+        Page<K, V> parentFile, newFile1, newFile2;
         boolean isInternalNode = file.isInnerNode();
         if (parents.isEmpty()) {
             // new root
@@ -203,41 +206,41 @@ public class BTree implements SortedMap<String, String> {
                 newFileName();
         newFile2 = new Page(isInternalNode);
         int sentinelIndex = keys.size() / 2;
-        String sentinel = keys.get(sentinelIndex);
-        // shorten the sentinel if possible
-        String beforeSentinal = keys.get(sentinelIndex - 1);
-        while (sentinel.length() > 0 && !isInternalNode) {
-            // for internal nodes, there might be other keys on the left side
-            // that might be shoter than the entry before the sentinel
-            String oneShorter = sentinel.substring(0, sentinel.length() - 1);
-            if (beforeSentinal.compareTo(oneShorter) >= 0) {
-                break;
-            }
-            sentinel = oneShorter;
-        }
+        K sentinel = keys.get(sentinelIndex);
+//        // shorten the sentinel if possible
+//        K beforeSentinal = keys.get(sentinelIndex - 1);
+//        while (sentinel.length() > 0 && !isInternalNode) {
+//            // for internal nodes, there might be other keys on the left side
+//            // that might be shoter than the entry before the sentinel
+//            K oneShorter = sentinel.substring(0, sentinel.length() - 1);
+//            if (beforeSentinal.compareTo(oneShorter) >= 0) {
+//                break;
+//            }
+//            sentinel = oneShorter;
+//        }
         if (!isInternalNode) {
             // leaf
             for (int i = 0; i < keys.size() / 2; i++) {
-                String k = keys.get(i);
-                String v = file.getValue(i);
-                newFile1.appendRecord(k, v);
+                K k = keys.get(i);
+                V v = file.getValue(i);
+                newFile1.appendValue(k, v);
             }
             for (int i = keys.size() / 2; i < keys.size(); i++) {
-                String k = keys.get(i);
-                String v = file.getValue(i);
-                newFile2.appendRecord(k, v);
+                K k = keys.get(i);
+                V v = file.getValue(i);
+                newFile2.appendValue(k, v);
             }
         } else {
             // inner node
-            newFile1.addChild(0, null, file.getChildValue(0));
+            newFile1.addChild(0, null, file.getChild(0));
             for (int i = 1; i <= keys.size() / 2; i++) {
-                String p = keys.get(i - 1);
-                newFile1.appendRecord(p, file.getChildValue(i));
+                K p = keys.get(i - 1);
+                newFile1.appendChild(p, file.getChild(i));
             }
-            newFile2.addChild(0, null, file.getChildValue(keys.size() / 2 + 1));
+            newFile2.addChild(0, null, file.getChild(keys.size() / 2 + 1));
             for (int i = keys.size() / 2 + 2; i <= keys.size(); i++) {
-                String p = keys.get(i - 1);
-                newFile2.appendRecord(p, file.getChildValue(i));
+                K p = keys.get(i - 1);
+                newFile2.appendChild(p, file.getChild(i));
             }
         }
         // insert sentinel into parent
@@ -249,41 +252,65 @@ public class BTree implements SortedMap<String, String> {
         splitOrMerge(parentFileName, parentFile, parents);
     }
 
-    public static class Page {
-        private ArrayList<String> keys = new ArrayList<>();
-        private ArrayList<String> values = new ArrayList<>();
+    public static class Page<K extends Comparable<K>, V> {
+        private ArrayList<K> keys = new ArrayList<>();
+        private ArrayList<String> children = new ArrayList<>();
+        private ArrayList<V> values = new ArrayList<>();
         private boolean innerNode;
         // -1: beginning; 0: middle; 1: end
         private int lastSearchIndex;
 
         Page(boolean innerNode) {
             this.innerNode = innerNode;
+            if (innerNode) {
+                children = new ArrayList<>();
+            } else {
+                values = new ArrayList<>();
+            }
         }
 
-        public void addChild(int index, String childKey, String newChildFileName) {
+        public void addChild(int index, K childKey, String newChildFileName) {
             if (index > 0) {
                 keys.add(index - 1, childKey);
             }
-            values.add(index, newChildFileName);
+            children.add(index, newChildFileName);
         }
 
-        public void setValue(int index, String value) {
+        public void setValue(int index, V value) {
             values.set(index, value);
+        }
+
+        public void setChild(int index, String child) {
+            children.set(index, child);
         }
 
         public void removeRecord(int index) {
             keys.remove(index);
-            values.remove(index);
+            if (innerNode) {
+                children.remove(index);
+            } else {
+                values.remove(index);
+            }
         }
 
-        public void appendRecord(String k, String v) {
+        public void appendValue(K k, V v) {
             keys.add(k);
             values.add(v);
         }
 
-        public void insertRecord(int index, String key, String value) {
+        public void appendChild(K k, String v) {
+            keys.add(k);
+            children.add(v);
+        }
+
+        public void insertValue(int index, K key, V value) {
             keys.add(index, key);
             values.add(index, value);
+        }
+
+        public void insertChild(int index, K key, String value) {
+            keys.add(index, key);
+            children.add(index, value);
         }
 
         public boolean canSplit() {
@@ -294,11 +321,11 @@ public class BTree implements SortedMap<String, String> {
             }
         }
 
-        public List<String> getKeys() {
+        public List<K> getKeys() {
             return keys;
         }
 
-        public int getKeyIndex(String key) {
+        public int getKeyIndex(K key) {
             int index;
             if (keys.isEmpty()) {
                 return -1;
@@ -331,7 +358,7 @@ public class BTree implements SortedMap<String, String> {
             return index;
         }
 
-        private static int binarySearchWithGuess(ArrayList<String> list, String key, int guess) {
+        private static <K extends Comparable<K>> int binarySearchWithGuess(ArrayList<K> list, K key, int guess) {
             int x = guess;
             int low = 0;
             int high = list.size() - 1;
@@ -339,7 +366,7 @@ public class BTree implements SortedMap<String, String> {
             while (low <= high) {
                 x = Math.max(x, low);
                 x = Math.min(x, high);
-                String midVal = list.get(x);
+                K midVal = list.get(x);
                 int comp = key.compareTo(midVal);
                 if (comp > 0) {
                     low = x + 1;
@@ -359,10 +386,10 @@ public class BTree implements SortedMap<String, String> {
             return -(low + 1);
         }
 
-        private static int binarySearch(ArrayList<String> list, String key, int low, int high) {
+        private static <K extends Comparable<K>> int binarySearch(ArrayList<K> list, K key, int low, int high) {
             int x = (low + high) >>> 1;
             while (low <= high) {
-                String midVal = list.get(x);
+                K midVal = list.get(x);
                 int comp = key.compareTo(midVal);
                 if (comp > 0) {
                     low = x + 1;
@@ -376,15 +403,15 @@ public class BTree implements SortedMap<String, String> {
             return -(low + 1);
         }
 
-        public String getValue(int index) {
+        public V getValue(int index) {
             return values.get(index);
         }
 
-        public String getChildValue(int index) {
-            return (String) values.get(index);
+        public String getChild(int index) {
+            return children.get(index);
         }
 
-        public String getNextKey(String largerThan) {
+        public K getNextKey(K largerThan) {
             int index;
             if (largerThan == null) {
                 index = 0;
@@ -418,7 +445,7 @@ public class BTree implements SortedMap<String, String> {
             return values.size();
         }
 
-        public String getKey(int index) {
+        public K getKey(int index) {
             return keys.get(index);
         }
 

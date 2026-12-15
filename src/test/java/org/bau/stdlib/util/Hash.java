@@ -16,33 +16,23 @@ public class Hash {
         if (data.length <= 0) {
             return 0;
         }
-        long h = data.length << 32;
+        long h = ((long) data.length) << 32;
         int i = 0;
-        if (i < data.length - 3) {
-            while (true) {
-                int x = (data[i] & 0xff) |
-                        ((data[i + 1] & 0xff) << 8) |
-                        ((data[i + 2] & 0xff) << 16) |
-                        ((data[i + 3] & 0xff) << 24);
-                h = (h + x) * 0x9e3779b185ebca87L;
-                int n = i + 4;
-                if (n >= data.length - 3) {
-                    break;
-                }
-                i = n;
-            }
+        while (i < data.length - 3) {
+            int x = (data[i] & 0xff) |
+                    ((data[i + 1] & 0xff) << 8) |
+                    ((data[i + 2] & 0xff) << 16) |
+                    ((data[i + 3] & 0xff) << 24);
+            h = (h + x) * 0x9e3779b185ebca87L;
+            i += 4;
         }
-        if (i < data.length && i != data.length - 4) {
+        if (i < data.length) {
             int x = 0;
             int s = 0;
-            while (true) {
+            while (i < data.length) {
                 x ^= (data[i] & 0xff) << s;
                 s += 8;
-                int n = i + 1;
-                if (n >= data.length) {
-                    break;
-                }
-                i = n;
+                i++;
             }
             h = (h + x) * 0x9e3779b185ebca87L;
         }

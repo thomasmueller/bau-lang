@@ -34,7 +34,11 @@ public class PrimeSieve {
         if (n < limit) {
             return !notPrime.get((int) (n >>> 1));
         }
-        for (long f = 5; f * f <= n; f += 6) {
+        for (long f = 5;; f += 6) {
+            long f2 = f * f;
+            if (f2 < 0 || f2 > n) {
+                break;
+            }
             if ((n % f) == 0 || (n % (f + 2)) == 0) {
                 return false;
             }
@@ -50,6 +54,9 @@ public class PrimeSieve {
 
     // https://www.jeremykun.com/2026/04/07/deterministic-miller-rabin/
     public static boolean isPrime32(long n) {
+        if (n < 0 || n > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException();
+        }
         long bases[] = { 2, 3, 5, 7 };
         if (n < 2) {
             return false;
@@ -73,7 +80,7 @@ public class PrimeSieve {
             }
             boolean composite = true;
             for (long r = 1; r < s; ++r) {
-                // Doesn't overflow because it is at most n < 32 bits
+                // doesn't overflow because it is at most n < 32 bits
                 x = (x * x) % n;
                 if (x == n - 1) {
                     composite = false;
@@ -92,7 +99,7 @@ public class PrimeSieve {
         long e = exponent;
         while (e > 0) {
             if ((e & 1) != 0) {
-                // Doesn't overflow because we assume 32-bit integer inputs
+                // doesn't overflow because we assume 32-bit integer inputs
                 res = (res * b) % modulus;
             }
             b = (b * b) % modulus;

@@ -2,6 +2,47 @@ package org.bau.stdlib.graphics;
 
 import java.util.ArrayList;
 
+/**
+ * A subset of the SVG path drawing algorithm.
+ *
+ * Limitations:
+ * 1. `m` (relative moveto) updates the subpath start — close path goes to the new position
+ * `m` adds `xs += x; ys += y` (and moves the pen). A subsequent `z` closes back to
+ * the NEW subpath start, not the original one. Minimal reproducer:
+ * `M 10 20 m 10 20 l 30 40 z` → `[[20,40,50,80,20,40]]` (start point is 20,40).
+ * Also: `M 5 5 L 50 50 m 10 20 z` → `[[5,5,60,70,15,25]]` (closes to 15,25).
+ * **Unverified against the SVG spec** — whether `m` should update the subpath start
+ * (so that `z` closes to it) is not confirmed; recorded as actual behavior.
+ *
+ * ### 2. Scientific notation (`e`/`E`) is not supported — bare `IllegalStateException`
+ * A path like `M 1e2 20 z` throws a bare `IllegalStateException` (no message) from
+ * `readValue()`.
+ *
+ * ### 3. `M` alone and `M <one value>` throw a bare `IllegalStateException`
+ * - `M` → `IllegalStateException` from the first `readValue()` (no values available).
+ * - `M 10` → `IllegalStateException` from the second `readValue()` (only one value present).
+ *
+ * ### 4. Unsupported command letter throws `IllegalArgumentException` with context
+ * E.g. `M 10 20 A 30 40 z` → `IllegalArgumentException`
+ *
+ * ### 5. Factor scaling truncates toward zero (not rounding)
+ * `(int)(p.get(j) * factor)` truncates toward zero, so `M 0.5 1.5 L 2.5 3.5 z` with
+ * factor=1 → `[[0,1,2,3,0,1]]` (not rounded to `[[1,2,3,4,0,1]]`). Negative coordinates
+ * with a negative factor negate the truncated values (e.g. `M 10 20 L 30 40 z` factor=-1 →
+ * `[[-10,-20,-30,-40,-10,-20]]`).
+ *
+ * ### 6. Quadratic curves: small curves add no intermediate points (endpoint only via `z`)
+ * For a curve whose squared distance from the chord midpoint is <= MAX_DIST (0.01),
+ * `splitBezier`'s right half adds nothing at all — the final endpoint is only added
+ * by `z` (or by a following command's `cp.add(xp); cp.add(yp)`). A path ending in a
+ * quadratic command with no `z` therefore yields zero polygons (same as any path without `z`).
+ * Large curves are subdivided recursively and the intermediate points land on the curve.
+ *
+ * ### 7. Empty path and moveto-only paths return zero polygons (no crash)
+ * `""` and `M 10 20` both return an empty polygon array. This is actual behavior, not a bug
+ * in the happy path — but note that `M 10 20 z` (degenerate, no lineto) yields
+ * `[[10,20,10,20]]` (a 2-point "polygon").
+ */
 public class SvgUtils {
 
     private static final double MAX_DIST = 0.01;

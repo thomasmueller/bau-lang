@@ -1,6 +1,7 @@
 package org.bau.stdlib.math;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 import java.util.Random;
 
@@ -12,6 +13,35 @@ public class FastDivideTest {
         for(int test = 0; test < 4; test++) {
             testPerformance(true);
             testPerformance(false);
+        }
+    }
+
+    @Test
+    public void edgeCases() {
+        for(int d = 0; d < 10; d++) {
+            try {
+                FastDivide.build(-d);
+                fail();
+            } catch(IllegalArgumentException e) {
+                // ok
+            }
+            try {
+                FastDivide.build(d + Integer.MAX_VALUE);
+                fail();
+            } catch(IllegalArgumentException e) {
+                // ok
+            }
+        }
+        Random r = new Random(1);
+        for (long d = 1000; d < Integer.MAX_VALUE / 2; d = (long) (d * 1.1)) {
+            FastDivide fd = FastDivide.build(d);
+            for (int j = 0; j < 1000; j++) {
+                long x = r.nextLong((long) Integer.MAX_VALUE);
+                long exp = x / d;
+                long got = fd.divide(x);
+                assertEquals(x + "/" + d, exp, got);
+                assertEquals(fd.divide(0), 0);
+            }
         }
     }
 

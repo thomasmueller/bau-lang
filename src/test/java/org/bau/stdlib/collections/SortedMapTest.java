@@ -68,6 +68,12 @@ public class SortedMapTest {
     }
 
     @Test
+    public void randomBTree() {
+        BTree<Integer, Long> myMap = new BTree<>();
+        randomOps(myMap);
+    }
+
+    @Test
     public void randomScapegoatTree() {
         ScapegoatTree<Integer, Long> myMap = new ScapegoatTree<>();
         randomOps(myMap);

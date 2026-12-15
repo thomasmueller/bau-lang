@@ -176,7 +176,7 @@ public class SimpleMath {
             return POS_INFINITY;
         } else if (yy == y) {
             return pow(-x, y);
-        } else if (abs(y) > 1e19) {
+        } else if (abs(y) > 9e18) {
             if (y > 0) {
                 return pow(-x, y);
             } else if (x == -1) {

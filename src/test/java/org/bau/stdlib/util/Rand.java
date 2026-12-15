@@ -63,7 +63,7 @@ public class Rand {
     // Fisher–Yates shuffle
     static <T> void shuffle(T[] array, Random random) {
         for (int i = array.length - 1; i > 0; i--) {
-            int j = random.nextInt(i);
+            int j = random.nextInt(i + 1);
             T temp = array[j];
             array[j] = array[i];
             array[i] = temp;

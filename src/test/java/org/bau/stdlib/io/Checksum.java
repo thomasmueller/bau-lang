@@ -17,7 +17,6 @@ public class Checksum {
         return (~crc) & 0xffffffffL;
     }
 
-
     public static int adler32(byte[] value) {
         int a = 1;
         int b = 0;
@@ -26,28 +25,6 @@ public class Checksum {
             b = (b + a) % MOD_ADLER;
         }
         return (b << 16) | a;
-    }
-
-    public static int fletcher32(byte[] bytes) {
-        int s1 = 0xffff, s2 = 0xffff;
-        int i = 0, len = bytes.length & ~1;
-        while (i < len) {
-            // reduce after 360 words (each word is two bytes)
-            for (int end = Math.min(i + 720, len); i < end;) {
-                int x = ((bytes[i++] & 0xff) << 8) | (bytes[i++] & 0xff);
-                s2 += s1 += x;
-            }
-            s1 = (s1 & 0xffff) + (s1 >>> 16);
-            s2 = (s2 & 0xffff) + (s2 >>> 16);
-        }
-        if ((bytes.length & 1) != 0) {
-            // odd length: append 0
-            int x = (bytes[i] & 0xff) << 8;
-            s2 += s1 += x;
-        }
-        s1 = (s1 & 0xffff) + (s1 >>> 16);
-        s2 = (s2 & 0xffff) + (s2 >>> 16);
-        return (s2 << 16) | s1;
     }
 
 }

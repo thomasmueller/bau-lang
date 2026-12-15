@@ -94,7 +94,7 @@ public class Malloc {
     }
 
     public int mallocLarger(int sizeBytes) {
-        if (sizeBytes == 0) {
+        if (sizeBytes <= 0) {
             // requested zero bytes
             return 0;
         }

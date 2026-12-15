@@ -62,6 +62,26 @@ public class XMLTest {
     }
 
     @Test
+    public void tokenize() {
+        XMLReader r = new XMLReader("hello");
+        assertEquals(TokenType.TEXT, r.nextToken());
+        assertEquals("hello", r.getEscapedValue());
+
+        r = new XMLReader("<!-- abc");
+        assertEquals(TokenType.ERROR, r.nextToken());
+        assertEquals("", r.getEscapedValue());
+    }
+
+    @Test
+    public void build() {
+        String s = new XMLBuilder().element("hello").endElement().
+            element("world").text("x").endElement().toString();
+        assertEquals("<hello/>\n"
+                + "<world>x</world>\n"
+                + "", s);
+    }
+
+    @Test
     public void simple() {
         assertEquals("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                 + "<hello>world</hello>\n"

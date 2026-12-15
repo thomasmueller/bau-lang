@@ -18,6 +18,10 @@ public class BaseNTest {
         assertEquals(-1, BaseN.parseInt("1234567", 11));
         assertTrue(BaseN.toString(1234567, 1) == null);
         assertTrue(BaseN.toString(1234567, 11) == null);
+
+        assertEquals(-1, BaseN.parseInt("-10", 10));
+        assertEquals(-1, BaseN.parseInt("999", 2));
+        assertEquals(-1, BaseN.parseInt(" 1", 2));
     }
 
     @Test

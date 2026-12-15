@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Locale;
 
+import org.bau.stdlib.graphics.Image.Font;
 import org.junit.Test;
 
 public class ImageTest {
@@ -15,16 +16,18 @@ public class ImageTest {
         Image img = new Image(w, h);
         String fox = "the quick brown fox jumps over the lazy dog äöüéàè";
         img.color(0);
-        img .drawText5x6(10, 12, "Hello world 123!", 2);
-        img.drawText5x6(10, 26, fox, 2);
-        img.drawText5x6(10, 46, fox.toUpperCase(Locale.ROOT), 2);
-        img.drawText5x6(10, 80, "0123456789 +\"'*ç%&/()=?_:;-.,", 2);
+        img.font(Font.FONT5x6);
+        img .drawText(10, 12, "Hello world 123!", 2);
+        img.drawText(10, 26, fox, 2);
+        img.drawText(10, 46, fox.toUpperCase(Locale.ROOT), 2);
+        img.drawText(10, 80, "0123456789 +\"'*ç%&/()=?_:;-.,", 2);
 
         img.color(150);
-        img.drawText3x5(210, 5, "Hello world 123!", 2);
-        img.drawText3x5(210, 20, fox, 2);
-        img.drawText3x5(210, 40, fox.toUpperCase(Locale.ROOT), 2);
-        img.drawText3x5(210, 70, "0123456789 +\"'*ç%&/()=?_:;-.,", 2);
+        img.font(Font.FONT3x5);
+        img.drawText(210, 5, "Hello world 123!", 2);
+        img.drawText(210, 20, fox, 2);
+        img.drawText(210, 40, fox.toUpperCase(Locale.ROOT), 2);
+        img.drawText(210, 70, "0123456789 +\"'*ç%&/()=?_:;-.,", 2);
 
         StringBuilder buff = new StringBuilder();
         int rh = 16 * img.getTextHeight(fox, 2);
@@ -36,15 +39,15 @@ public class ImageTest {
         img.drawLine(
                 10 + img.getTextLength(fox, 2), 100,
                 10, 100 + rh);
-        img.drawLineAntiAliased(
-                10, 100,
-                10 + img.getTextLength(fox, 2), 100 + rh);
 
         img.color(128);
         img.drawPoly(new int[][] {
             {10, 10, 30, 10, 30, 30, 10, 30, 10, 10},
             {12, 12, 12, 22, 22, 22, 22, 12, 12, 12},
             {15, 15, 25, 15, 25, 25, 15, 25, 15, 15} });
+        img.color(40);
+        img.drawPoly(new int[][] { {120, 10, 130, 20, 120, 30, 110, 20 } });
+
         img.color(190).drawCircle(50, 140, 30, true);
         img.color(0).drawCircle(50, 140, 30, false);
         img.color(190).drawCircle(350, 340, 31, true);
@@ -55,8 +58,9 @@ public class ImageTest {
         String s = buff.toString();
         int y = 320;
         img.color(0);
+        img.font(Font.FONT5x6);
         for (int i = 32; i < 256; i += 32) {
-            img.drawText5x6(10, y, s.substring(i, i + 32), 2);
+            img.drawText(10, y, s.substring(i, i + 32), 2);
             y += 20;
         }
         File out = new File("target/test.tiff");

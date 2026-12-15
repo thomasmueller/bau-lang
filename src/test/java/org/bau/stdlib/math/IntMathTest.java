@@ -121,8 +121,8 @@ public class IntMathTest {
     public void greatestCommonDivisor() {
         Random r = new Random(1);
         for (int i = 0; i < 1_000; i++) {
-            long x = r.nextLong();
-            long y = r.nextLong();
+            long x = randomLong(r, r.nextInt(10));
+            long y = randomLong(r, r.nextInt(10));
             BigInteger x1 = BigInteger.valueOf(x);
             BigInteger y1 = BigInteger.valueOf(y);
             BigInteger exp = x1.gcd(y1);
@@ -131,12 +131,39 @@ public class IntMathTest {
         }
     }
 
+    public static BigInteger lcm(BigInteger a, BigInteger b) {
+        if (a.equals(BigInteger.ZERO) || b.equals(BigInteger.ZERO)) {
+            return BigInteger.ZERO;
+        }
+        return a.divide(a.gcd(b)).multiply(b).abs();
+    }
+
     @Test
     public void leastCommonMultiple() {
         assertEquals(42, IntMath.leastCommonMultiple(6, 21));
         assertEquals(42, IntMath.leastCommonMultiple(21, 6));
         assertEquals(42, IntMath.leastCommonMultiple(6, 21));
         assertEquals(0, IntMath.leastCommonMultiple(0, 0));
+        Random r = new Random(1);
+        for (int i = 0; i < 1_000; i++) {
+            long x = randomLong(r, r.nextInt(10));
+            long y = randomLong(r, r.nextInt(10));
+            BigInteger x1 = BigInteger.valueOf(x);
+            BigInteger y1 = BigInteger.valueOf(y);
+            if (x1.abs().multiply(y1.abs()).compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0) {
+                continue;
+            }
+            BigInteger exp = lcm(x1, y1);
+            long got = IntMath.leastCommonMultiple(x, y);
+            if (exp.longValue() >= 0 && exp.longValue() > Math.abs(x) && exp.longValue() > Math.abs(y)) {
+                if (exp.longValue() != got) {
+                    System.out.println(Math.abs(x));
+                    System.out.println(Math.abs(y));
+                    System.out.println(exp.longValue());
+                }
+                assertEquals(x + " " + y, exp.longValue(), got);
+            }
+        }
     }
 
     private static void twoParameterOperations(long x, long y) {

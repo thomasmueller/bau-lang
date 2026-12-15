@@ -22,7 +22,7 @@ public class DecimalTest {
         x = Decimal.parse("-123");
         assertEquals("-123", x.toString());
         x = Decimal.parse("12345678901234560000");
-        assertEquals("1.234567890123456E19", x.toString());
+        assertEquals("1.234567890123456e19", x.toString());
         x = Decimal.parse("12345678901234.56");
         assertEquals("12345678901234.56", x.toString());
         x = Decimal.parse("123456789012345.6");
@@ -42,33 +42,33 @@ public class DecimalTest {
         assertEquals("100", "100");
 
         a = Decimal.parse("2.0e+100");
-        assertEquals("1E50", a.toString());
+        assertEquals("1e50", a.toString());
         a = Decimal.parse("99999999999999999999999999999999999999999999999999");
-        assertEquals("9.99999999999999999E49", a.toString());
+        assertEquals("9.99999999999999999e49", a.toString());
         a = Decimal.parse("100000000000000000000000000000000000000000000000000");
-        assertEquals("1E50", a.toString());
+        assertEquals("1e50", a.toString());
         a = Decimal.parse("100000000000000000000000000000000000000000000000001");
-        assertEquals("1E50", a.toString());
+        assertEquals("1e50", a.toString());
         a = Decimal.parse("1000000000000000000000000000000000000000000000000000");
-        assertEquals("1E50", a.toString());
+        assertEquals("1e50", a.toString());
         a = Decimal.parse("999999999999999999999999999999999999999999999999999999999");
-        assertEquals("1E50", a.toString());
+        assertEquals("1e50", a.toString());
 
         a = Decimal.parse("-99999999999999999999999999999999999999999999999999");
-        assertEquals("-9.99999999999999999E49", a.toString());
+        assertEquals("-9.99999999999999999e49", a.toString());
         a = Decimal.parse("-100000000000000000000000000000000000000000000000000");
-        assertEquals("-1E50", a.toString());
+        assertEquals("-1e50", a.toString());
         a = Decimal.parse("-100000000000000000000000000000000000000000000000001");
-        assertEquals("-1E50", a.toString());
+        assertEquals("-1e50", a.toString());
         a = Decimal.parse("-1000000000000000000000000000000000000000000000000000");
-        assertEquals("-1E50", a.toString());
+        assertEquals("-1e50", a.toString());
 
         a = Decimal.parse("0.00000000000000000000000000000000000000000000000001");
-        assertEquals("1E-50", a.toString());
+        assertEquals("1e-50", a.toString());
         a = Decimal.parse("0.000000000000000000000000000000000000000000000000009");
         assertEquals("0", a.toString());
         a = Decimal.parse("-0.00000000000000000000000000000000000000000000000001");
-        assertEquals("-1E-50", a.toString());
+        assertEquals("-1e-50", a.toString());
         a = Decimal.parse("-0.000000000000000000000000000000000000000000000000009");
         assertEquals("0", a.toString());
     }
@@ -107,6 +107,7 @@ public class DecimalTest {
                     aa.compareTo(bb);
                 }
                 assertEquals(a + "<->" + b, a.compareTo(b), aa.compareTo(bb));
+                assertEquals(a + "<->" + b, b.compareTo(a), bb.compareTo(aa));
 
                 BigDecimal c = a.add(b);
                 exp = Double.parseDouble(c.toString());
@@ -207,6 +208,11 @@ public class DecimalTest {
         } else if (i < 20) {
             return BigDecimal.valueOf(r.nextInt(10) - 5);
         }
-        return BigDecimal.valueOf(r.nextLong(1_000_000_000_000_000_000L)).scaleByPowerOfTen(30 - r.nextInt(40));
+        long max = 1_000_000_000_000_000_000L;
+        BigDecimal bd = BigDecimal.valueOf(r.nextLong(max)).scaleByPowerOfTen(30 - r.nextInt(40));
+        if (r.nextInt(3) == 0) {
+            return bd.negate();
+        }
+        return bd;
     }
 }

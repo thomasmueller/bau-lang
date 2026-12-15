@@ -2,6 +2,7 @@ package org.bau.stdlib.compress.lz4;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -28,6 +29,19 @@ public class LZ4Test {
     }
 
     @Test
+    public void arrayOutOfBounds() {
+        try {
+            byte[] inData = {0x30, 0x61, 0x62, 0x63};
+            LZ4.decompressBlock(inData, 0, new byte[100], 0);
+            fail();
+        } catch(ArrayIndexOutOfBoundsException e) {
+            // expected
+        }
+//        LZ4 lz = new LZ4();
+
+    }
+
+    @Test
     public void randomFileCompression() throws IOException {
         Random r = new Random(1);
         File dir = new File("target");
@@ -48,8 +62,8 @@ public class LZ4Test {
             try (FileOutputStream out = new FileOutputStream(fileName)) {
                 out.write(data);
             }
-            LZ4.main("-1", fileName, compressedFileName);
-            LZ4.main("-d", compressedFileName, verifyFileName);
+            LZ4.main("-q", "-1", fileName, compressedFileName);
+            LZ4.main("-q", "-d", compressedFileName, verifyFileName);
             int hash = LZ4.xxhashFile(fileName);
             int verify = LZ4.xxhashFile(verifyFileName);
             assertEquals(hash, verify);

@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicLong;
  *   <li>No backreferences or exposed captures</li>
  *   <li>No lookarounds: '(?=...)', '(?!...)', '(?<=...)', '(?<!...)'</li>
  *   <li>No Unicode or POSIX classes</li>
+ *   <li>Quantifiers on groups are not supported: '(...){m,n}'</li>
  * </ul>
  * Alternatives for common shorthand classes:
  * <ul>
@@ -157,10 +158,14 @@ public class Regex {
                 setNext(tk.mainStart, eofIndex);
             }
         }
-        setNext(head, eofIndex);
+        if (head >= 0) {
+            setNext(head, eofIndex);
+        }
         Token[] out = new Token[outPos];
         System.arraycopy(tokens, 0, out, 0, outPos);
-        this.headIndex = head;
+        if (head >= 0) {
+            this.headIndex = head;
+        }
     }
 
     private int parseOr() {

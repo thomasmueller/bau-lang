@@ -61,6 +61,7 @@ public class Base64 {
         return enc;
     }
 
+    // lenient
     public static byte[] decode(byte[] enc) {
         int len = enc.length, size = (len * 3) / 4;
         byte[] bin = new byte[size];

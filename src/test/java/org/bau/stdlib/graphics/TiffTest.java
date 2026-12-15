@@ -39,6 +39,6 @@ public class TiffTest {
                 + "\n"
                 + "[8e]:  00 00\n"
                 + "[90]:  00 00 00 00 00 48 00 00 00 01 f9 64 f9 60 f9 5c\n"
-                + "[a0]:  f9 58", Tiff.readTiff(out));
+                + "[a0]:  f9 58 f9 54 f9 50 f9 4c f9 48", Tiff.readTiff(out));
     }
 }

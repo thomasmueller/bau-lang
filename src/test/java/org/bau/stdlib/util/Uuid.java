@@ -7,7 +7,11 @@ import java.util.concurrent.atomic.AtomicLong;
  * A UUID implementation.
  *
  * It supports creating version 7 UUIDs, which are time-ordered.
- * See also draft-ietf-uuidrev-rfc4122bis-00
+ * - 48 bit milliseconds since 1970 (epoch)
+ * - 4 bits version: 0111
+ * - 12 bits counter
+ * - 2 bit variant: 10
+ * - 62 bit random
  *
  * Unlike java.util.UUID, the comparison is unsigned,
  * to match the string string comparison.
@@ -61,12 +65,11 @@ public class Uuid implements Comparable<Uuid> {
 
     /**
      * Get the random part (62 bits).
-     * The first 2 bits are fixed.
      *
      * @return the random part
      */
     public long getRandomPart() {
-        return lsb;
+        return lsb ^ (2L << 62);
     }
 
     /**

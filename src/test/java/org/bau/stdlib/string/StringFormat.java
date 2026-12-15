@@ -2,6 +2,7 @@ package org.bau.stdlib.string;
 
 public class StringFormat {
 
+    // escape each odd argument
     public static String sql(String... args) {
         int len = 0;
         for (String a : args) {
@@ -69,34 +70,43 @@ public class StringFormat {
         if (s.length() >= len) {
             return s;
         }
-        return new StringBuilder().repeat(' ', len - s.length()) + s;
+        return new StringBuilder().repeat(ch, len - s.length()) + s;
     }
 
     public static String pad(double x, int len, int precision) {
         return pad(x, len, precision, ' ');
     }
 
+    // does not handle very large or very small numbers
+    // does not handle -0.0
     public static String pad(double x, int len, int precision, char ch) {
+        precision = Math.min(18, precision);
+        precision = Math.max(0, precision);
         StringBuilder buff = new StringBuilder();
         if (x < 0) {
             x = -x;
             buff.append('-');
         }
-        long y = (long) x;
-        buff.append(y);
-        buff.append('.');
-        x -= y;
-        while (precision > 0) {
-            x *= 10;
-            precision--;
+        if (precision == 0) {
+            long y = (long) (x + 0.5);
+            buff.append(y);
+        } else {
+            long scale = 1;
+            for (int i = 0; i < precision; i++) {
+                scale *= 10;
+            }
+            long y = (long) (x * scale + 0.5);
+            long n = y / scale;
+            buff.append(n);
+            buff.append('.');
+            y -= n * scale;
+            for (int i = 0; i < precision; i++) {
+                scale /= 10;
+                long d = y / scale;
+                buff.append((char) ('0' + d));
+                y -= d * scale;
+            }
         }
-        y = (long) x;
-        x -= y;
-        if (x >= 0.5) {
-            // rounding
-            y++;
-        }
-        buff.append(y);
         String s = buff.toString();
         if (s.length() >= len) {
             return s;

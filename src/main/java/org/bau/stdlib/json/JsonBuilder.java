@@ -46,6 +46,7 @@ public class JsonBuilder {
         return encodedValue(Boolean.toString(value));
     }
 
+    // emit a quoted string value, or null
     public JsonBuilder value(String value) {
         return encodedValue(encode(value));
     }

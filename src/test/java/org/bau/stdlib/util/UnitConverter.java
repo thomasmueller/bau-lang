@@ -97,17 +97,21 @@ public class UnitConverter {
             }
             int i = 0;
             while (x >= scale && i < UNITS.length() - 1) {
-                x = (x + scale - 1) / scale;
+                x = (x + scale / 2) / scale;
                 i++;
             }
             return x + " " + UNITS.charAt(i) + suffix + "B";
 
         }
 
+        // scaled to KB, MB etc (1 KB = 1000 bytes)
+        // negative values are not scaled
         public String toHumanReadable() {
             return toHumanReadable(1000, "");
         }
 
+        // scaled to KiB, MiB etc (1 KiB = 1024 bytes)
+        // negative values are not scaled
         public String toHumanReadableBinary() {
             return toHumanReadable(1024, "i");
         }
@@ -227,19 +231,19 @@ public class UnitConverter {
             this.mg = mg;
         }
 
-        static Weight ofMilligram(long mg) {
+        public static Weight ofMilligram(long mg) {
             return new Weight(mg);
         }
 
-        static Weight ofGram(long g) {
+        public static Weight ofGram(long g) {
             return new Weight(g * 1_000);
         }
 
-        static Weight ofKilogram(long kg) {
+        public static Weight ofKilogram(long kg) {
             return new Weight(kg * 1_000_000);
         }
 
-        static Weight ofTon(long t) {
+        public static Weight ofTon(long t) {
             return new Weight(t * 1_000_000_000);
         }
 

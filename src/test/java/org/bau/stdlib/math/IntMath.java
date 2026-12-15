@@ -97,16 +97,12 @@ public class IntMath {
     }
 
     public static long greatestCommonDivisor(long a, long b) {
+        a = Math.abs(a);
+        b = Math.abs(b);
         if (a == 0) {
             return b;
         } else if (b == 0) {
             return a;
-        }
-        if (a < 0) {
-            a = -a;
-        }
-        if (b < 0) {
-            b = -b;
         }
         long i = countTrailingZeros(a);
         a >>>= i;
@@ -127,12 +123,14 @@ public class IntMath {
         }
     }
 
+    /**
+     * a multiplied by b must fit in 64 bit
+     */
     public static long leastCommonMultiple(long a, long b) {
-        if (a < 0) {
-            a = -a;
-        }
-        if (b < 0) {
-            b = -b;
+        a = Math.abs(a);
+        b = Math.abs(b);
+        if (a == 0 || b == 0) {
+            return 0;
         }
         long x = greatestCommonDivisor(a, b);
         if (x == 0) {

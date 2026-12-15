@@ -12,7 +12,11 @@ public class BloomFilter {
         this.arraySize = data.length;
     }
 
+    // n must be >= 0, f between 0..1
     public static BloomFilter construct(long n, double fpp) {
+        if (n < 0 || fpp < 0.0 || fpp > 1.0) {
+            return null;
+        }
         long m = calculateBits(n, fpp);
         int k = calculateK((double) m / n);
         return new BloomFilter(new long[(int) ((m + 63) / 64)], k);
@@ -25,7 +29,9 @@ public class BloomFilter {
     }
 
     public static long calculateBits(long n, double fpp) {
-        return (long) Math.ceil((n * Math.log(fpp)) / Math.log(1 / Math.pow(2, Math.log(2))));
+        long c = (long) Math.ceil((n * Math.log(fpp)) / Math.log(1 / Math.pow(2, Math.log(2))));
+        c = Math.max(1, c);
+        return c;
     }
 
     public static long calculateN(long bits, double fpp) {
@@ -66,6 +72,7 @@ public class BloomFilter {
         return k;
     }
 
+    // get the estimated entry count, or Long.MAX_VALUE is saturated
     public long getEstimatedEntryCount() {
         long x = 0;
         for (long d : data) {

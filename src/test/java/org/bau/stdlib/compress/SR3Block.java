@@ -14,15 +14,13 @@ public class SR3Block {
         }
     }
 
-    int di1 = 5;
-    int h;
     final int[] state;
-
-    long x1 = 0, x2 = 0xffffffffL, x = 0;
-
     byte[] input;
     byte[] output;
     int inPos, outPos;
+    int di1 = 5;
+    int h;
+    long x1 = 0, x2 = 0xffffffffL, x = 0;
 
     public static void main(String[] args) throws Exception {
         if (args.length != 3) {
@@ -34,9 +32,7 @@ public class SR3Block {
         byte[] input = new byte[(int) in.length()];
         in.readFully(input);
         in.close();
-        byte[] output = new byte[input.length * 10];
-
-        SR3Block sr = new SR3Block(input, output);
+        SR3Block sr = new SR3Block(input);
         if (args[0].charAt(0) == 'c') {
             sr.output[0] = (byte) 's';
             sr.output[1] = (byte) 'R';
@@ -60,9 +56,9 @@ public class SR3Block {
         System.out.printf("Done in %.2f sec%n", (System.currentTimeMillis() - start) / 1000.0);
     }
 
-    SR3Block(byte[] input, byte[] output) {
+    SR3Block(byte[] input) {
         this.input = input;
-        this.output = output;
+        this.output = new byte[input.length + 1024];
         state = new int[(1024 + 1024) * 258];
         Arrays.fill(state, 1 << 31);
     }
@@ -92,6 +88,9 @@ public class SR3Block {
             x1 = (xmid + 1) & 0xffffffffL;
         }
         update(cxt, bit);
+        if (output.length < outPos + 16) {
+            output = Arrays.copyOf(output, output.length * 2);
+        }
         while (((x1 ^ x2) & 0xff000000L) == 0) {
             output[outPos++] = (byte) (x2 >>> 24);
             x1 = (x1 << 8) & 0xffffffffL;
@@ -113,18 +112,10 @@ public class SR3Block {
         writeBit(cxt + (b >> 1), b & 1);
     }
 
-    void flush() {
-        output[outPos] = (byte) (x1 >>> 24);
-        output[outPos + 1] = (byte) 0xff;
-        output[outPos + 2] = (byte) 0xff;
-        output[outPos + 3] = (byte) 0xff;
-        output[outPos + 4] = (byte) 0xff;
-        outPos += 8;
-    }
-
     void initRead() {
         for (int i = 0; i < 4; i++) {
-            x = ((x << 8) + (input[inPos++] & 0xff)) & 0xffffffffL;
+            int b = inPos < input.length ? input[inPos++] : -1;
+            x = ((x << 8) + (b & 0xff)) & 0xffffffffL;
         }
     }
 
@@ -155,12 +146,13 @@ public class SR3Block {
         while (((x1 ^ x2) & 0xff000000L) == 0) {
             x1 = (x1 << 8) & 0xffffffffL;
             x2 = ((x2 << 8) + 255) & 0xffffffffL;
-            x = ((x << 8) + (input[inPos++] & 0xff)) & 0xffffffffL;
+            int b = inPos < input.length ? input[inPos++] : -1;
+            x = ((x << 8) + (b & 0xff)) & 0xffffffffL;
         }
         return bit;
     }
 
-    void compress() {
+    int compress() {
         int c1 = 0; // previous byte
         int[] t4 = new int[0x1000000]; // context -> last 3 bytes + count
         while (true) {
@@ -209,10 +201,11 @@ public class SR3Block {
             c1 = c;
             h = (h * (5 << di1) + c + 1) & 0xffffff;
         }
-        flush();
+        output[outPos++] = (byte) (x1 >>> 24);
+        return outPos;
     }
 
-    void decompress() {
+    int decompress() {
         initRead();
         int c1 = 0; // previous byte
         int[] t4 = new int[0x1000000]; // context -> last 3 bytes + count
@@ -251,9 +244,17 @@ public class SR3Block {
                     t4[h] = r + 0x01000000;
                 }
             }
+            if (output.length < outPos + 16) {
+                output = Arrays.copyOf(output, output.length * 2);
+            }
             output[outPos++] = (byte) c1;
             h = (h * (5 << di1) + c1 + 1) & 0xffffff;
         }
+        return outPos;
+    }
+
+    byte[] getOutput() {
+        return output;
     }
 
 }

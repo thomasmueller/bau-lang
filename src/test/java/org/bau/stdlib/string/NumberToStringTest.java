@@ -36,6 +36,7 @@ public class NumberToStringTest {
 
     @Test
     public void doubleTest() {
+        assertEquals(Double.toString(0), NumberToString.convertDoubleToString(0));
         assertEquals(Double.toString(Double.NEGATIVE_INFINITY), NumberToString.convertDoubleToString(Double.NEGATIVE_INFINITY));
         assertEquals(Double.toString(Double.POSITIVE_INFINITY), NumberToString.convertDoubleToString(Double.POSITIVE_INFINITY));
         assertEquals(Double.toString(0.0 / 0.0), NumberToString.convertDoubleToString(0.0 / 0.0));
@@ -90,6 +91,7 @@ public class NumberToStringTest {
 
     @Test
     public void doubleTest2() {
+        assertEquals(Double.toString(0), NumberToString.convertDoubleToString2(0));
         assertEquals(Double.toString(Double.NEGATIVE_INFINITY), NumberToString.convertDoubleToString2(Double.NEGATIVE_INFINITY));
         assertEquals(Double.toString(Double.POSITIVE_INFINITY), NumberToString.convertDoubleToString2(Double.POSITIVE_INFINITY));
         assertEquals(Double.toString(0.0 / 0.0), NumberToString.convertDoubleToString2(0.0 / 0.0));

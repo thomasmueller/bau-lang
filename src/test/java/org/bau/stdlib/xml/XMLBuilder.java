@@ -58,6 +58,7 @@ public class XMLBuilder {
             buff.append("</" + openElements.removeLast() + ">\n");
         }
         hasChild = true;
+        startedElement = false;
         return this;
     }
 

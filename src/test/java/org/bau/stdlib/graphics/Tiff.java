@@ -75,7 +75,7 @@ public class Tiff {
         buff.append("magic " + Long.toHexString(in.readShort()) + "\n");
         int offset = in.readInt();
         buff.append("offset " + offset + "\n");
-        byte[] d2 = Arrays.copyOfRange(data, offset, data.length - offset);
+        byte[] d2 = Arrays.copyOfRange(data, offset, data.length);
         data = d2;
         in = new DataInputStream(new ByteArrayInputStream(data));
         int tagCount = in.readShort();
@@ -124,20 +124,19 @@ public class Tiff {
                 buff.append("end");
                 break;
             default:
-                buff.append("unkown tag " + tag);
+                buff.append("unknown tag " + tag);
                 break;
             }
             if (tag == 0) {
                 break;
             }
-            int length = in.readShort();
-            int v1 = in.readInt();
-            int v2 = in.readInt();
+            int type = in.readShort();
+            int count = in.readInt();
+            int value = in.readInt();
             pos += 10;
             buff.append(
-                    " " + Long.toHexString(length) + " " + Long.toHexString(v1) +
-                    " " + Long.toHexString(v2) + "\n");
-
+                    " " + Long.toHexString(type) + " " + Long.toHexString(count) +
+                    " " + Long.toHexString(value) + "\n");
         }
         boolean nextPos = true;
         while (true) {

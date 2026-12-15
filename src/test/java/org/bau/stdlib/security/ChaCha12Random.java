@@ -1,10 +1,11 @@
 package org.bau.stdlib.security;
 
 import java.security.SecureRandom;
+import java.util.Random;
 
 public class ChaCha12Random {
 
-    private final int[] buffer = new int[64];
+    private final int[] buffer = new int[16];
     private final int[] state = new int[16];
     private final int[] work = new int[16];
     private int counter;
@@ -14,7 +15,7 @@ public class ChaCha12Random {
         return new ChaCha12Random(new SecureRandom());
     }
 
-    private ChaCha12Random(SecureRandom seed) {
+    public ChaCha12Random(Random seed) {
         state[0] = 0x61707865;
         state[1] = 0x3320646e;
         state[2] = 0x79622d32;
@@ -36,7 +37,7 @@ public class ChaCha12Random {
     }
 
     public long nextLong() {
-        return ((long) nextInt() << 32) | nextInt();
+        return ((long) nextInt() << 32) | (nextInt() & 0xffffffffL);
     }
 
     public void next(int[] target) {

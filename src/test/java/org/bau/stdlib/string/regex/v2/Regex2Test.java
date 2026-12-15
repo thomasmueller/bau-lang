@@ -39,7 +39,6 @@ public class Regex2Test {
         assertEquals("0x[0-9a-f]*", toRegex("'0x'['0-9a-f']*"));
     }
 
-
     @Test
     public void toRegex2() {
         assertEquals("[' 'txA0u1680u180eu2000-u200au202fu205fu3000]",
@@ -55,6 +54,15 @@ public class Regex2Test {
         assertEquals("'+='|'-='|'*='|'/='", toRegex2("\\+=|-=|\\*=|/="));
         assertEquals("^['-+']?d+$", toRegex2("^[-+]?\\d+$"));
         assertEquals("'0x'['0-9a-f']*", toRegex2("0x[0-9a-f]*"));
+
+        assertEquals("x40", toRegex2("\\x40"));
+        assertEquals("", toRegex2("\\x1"));
+        assertEquals("", toRegex2("\\x"));
+        assertEquals("u1234", toRegex2("\\u1234"));
+        assertEquals("", toRegex2("\\u123"));
+        assertEquals("", toRegex2("\\u12"));
+        assertEquals("", toRegex2("\\u1"));
+        assertEquals("", toRegex2("\\u"));
     }
 
     @Test

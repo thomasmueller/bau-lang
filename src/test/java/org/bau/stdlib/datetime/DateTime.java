@@ -1,5 +1,12 @@
 package org.bau.stdlib.datetime;
 
+/**
+ * Date and time utilities.
+ *
+ * Supported ranges: Negative years, month, or days are considered invalid, so
+ * are years > 8191. Operations for invalid dates are undefined, except for
+ * isValidDate.
+ */
 public class DateTime {
 
     public static final long NANOS_PER_MILLI = 1000000L;
@@ -41,7 +48,7 @@ public class DateTime {
         }
 
         static TimeConvert ofWeeks(long weeks) {
-            return new TimeConvert(weeks * MILLIS_PER_HOUR);
+            return new TimeConvert(weeks * MILLIS_PER_WEEK);
         }
 
         long toNanos() {
@@ -88,7 +95,7 @@ public class DateTime {
     }
 
     public static int getDayOfWeek(long epochMillis) {
-        int epochDay = (int) (epochMillis / MILLIS_PER_DAY);
+        int epochDay = (int) Math.floorDiv(epochMillis, MILLIS_PER_DAY);
         return (epochDay % 7 + 10) % 7 + 1;
     }
 
@@ -101,7 +108,12 @@ public class DateTime {
         return (int) (epochDay - getEpochDay(year, 1, 1)) + 1;
     }
 
+    // negative years, month, or days are considered invalid,
+    // so are years > 8191, month > 15, and day > 31.
     public static boolean isValidDate(long year, int month, int day) {
+        if (((year & ~0x1fff) | (month & ~15) | (day & ~31)) != 0) {
+            return false;
+        }
         long epochDay = getEpochDay(year, month, day);
         DateTimeInfo info = getDateTimeInfo(epochDay * MILLIS_PER_DAY);
         return year == info.year && month == info.month && day == info.day;
@@ -125,13 +137,13 @@ public class DateTime {
 
     public static DateTimeInfo getDateTimeInfo(long epochMillis) {
         DateTimeInfo info = new DateTimeInfo();
-        long seconds = epochMillis / MILLIS_PER_SECOND;
-        info.millis = (int) (epochMillis % MILLIS_PER_SECOND);
-        info.second = (int) (seconds % 60);
-        info.minute = (int) ((seconds / 60) % 60);
-        info.hour = (int) ((seconds / 3600) % 24);
+        long seconds = Math.floorDiv(epochMillis, MILLIS_PER_SECOND);
+        info.millis = (int) Math.floorMod(epochMillis, MILLIS_PER_SECOND);
+        info.second = (int) Math.floorMod(seconds, 60);
+        info.minute = (int) Math.floorMod(Math.floorDiv(seconds, 60), 60);
+        info.hour = (int) Math.floorMod(Math.floorDiv(seconds, 3600), 24);
         // see https://www.benjoffe.com/fast-date
-        int r = (int) (11260485 - epochMillis / MILLIS_PER_DAY);
+        int r = (int) (11260485 - Math.floorDiv(epochMillis, MILLIS_PER_DAY));
         int c = (int) (r * 3853261555L >>> 47);
         int j = r + c - (c >>> 2);
         int y = (int) ((j * 3010298776L) >>> 40);
@@ -270,10 +282,13 @@ public class DateTime {
     }
 
     private static int writeInt(char[] buff, int index, int len, long value) {
+        if (index >= buff.length) {
+            return index;
+        }
         char match = buff[index];
         int i = 1;
         for (; i < len; i++) {
-            if (index + i > buff.length || buff[index + i] != match) {
+            if (index + i >= buff.length || buff[index + i] != match) {
                 return index;
             }
         }

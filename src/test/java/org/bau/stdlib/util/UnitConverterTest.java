@@ -30,10 +30,16 @@ public class UnitConverterTest {
         assertEquals("0 B", Data.ofByte(0).toHumanReadableBinary());
         assertEquals("1 B", Data.ofByte(1).toHumanReadable());
         assertEquals("1 B", Data.ofByte(1).toHumanReadableBinary());
+        assertEquals("999 B", Data.ofByte(999).toHumanReadable());
         assertEquals("1 KB", Data.ofByte(1000).toHumanReadable());
+        assertEquals("1 KB", Data.ofByte(1001).toHumanReadable());
+        assertEquals("1 KB", Data.ofByte(1499).toHumanReadable());
+        assertEquals("2 KB", Data.ofByte(1500).toHumanReadable());
+        assertEquals("2 KB", Data.ofByte(1501).toHumanReadable());
         assertEquals("1000 B", Data.ofByte(1000).toHumanReadableBinary());
-        assertEquals("2 KB", Data.ofByte(1024).toHumanReadable());
+        assertEquals("1 KB", Data.ofByte(1024).toHumanReadable());
         assertEquals("1 KiB", Data.ofByte(1024).toHumanReadableBinary());
+        assertEquals("2 KiB", Data.ofByte(2000).toHumanReadableBinary());
         assertEquals("1 MB", Data.ofByte(1_000_000).toHumanReadable());
         assertEquals("1 MiB", Data.ofByte(1L << 20).toHumanReadableBinary());
         assertEquals("1 GB", Data.ofByte(1_000_000_000).toHumanReadable());

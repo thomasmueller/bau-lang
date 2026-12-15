@@ -47,7 +47,7 @@ public class ThreeLevelMalloc {
     }
 
     public int malloc(int sizeBytes) {
-        if (sizeBytes == 0) {
+        if (sizeBytes <= 0) {
             // requested zero bytes
             return 0;
         }

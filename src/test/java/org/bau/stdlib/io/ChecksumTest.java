@@ -36,11 +36,9 @@ public class ChecksumTest {
         Arrays.fill(ones, (byte) 1);
         assertEquals(233063202, Checksum.adler32(ones));
         assertEquals(1823800358, Checksum.crc32(ones));
-        assertEquals(-757937976, Checksum.fletcher32(ones));
         byte[] zeros = new byte[1_000_000];
         assertEquals(1126236161, Checksum.adler32(zeros));
         assertEquals(309971870, Checksum.crc32(zeros));
-        assertEquals(-1, Checksum.fletcher32(zeros));
     }
 
 }

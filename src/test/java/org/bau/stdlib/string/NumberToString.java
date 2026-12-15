@@ -68,6 +68,8 @@ public class NumberToString {
             return "NaN";
         } else if (n == Double.POSITIVE_INFINITY) {
             return "Infinity";
+        } else if (n == 0.0) {
+            return "0.0";
         }
         int e = 0;
         if (n >= 1e8 || n <= 1e-3) {
@@ -110,6 +112,8 @@ public class NumberToString {
             return "Infinity";
         } else if (n == Double.NEGATIVE_INFINITY) {
             return "-Infinity";
+        } else if (n == 0.0) {
+            return "0.0";
         }
         byte[] buff = new byte[30];
         int pos = 0;
@@ -162,6 +166,8 @@ public class NumberToString {
             return "Infinity";
         } else if (n == Double.NEGATIVE_INFINITY) {
             return "-Infinity";
+        } else if (n == 0.0) {
+            return "0.0";
         }
         byte[] buff = new byte[30];
         int pos = 0;
@@ -228,6 +234,8 @@ public class NumberToString {
             return "Infinity";
         } else if (n == Double.NEGATIVE_INFINITY) {
             return "-Infinity";
+        } else if (n == 0.0) {
+            return "0.0";
         }
         int pos = 0, e = 0;
         if (n < 0) {
@@ -282,6 +290,9 @@ public class NumberToString {
         }
         if (n == Double.NEGATIVE_INFINITY) {
             return "-Infinity";
+        }
+        if (n == 0.0) {
+            return "0.0";
         }
         int e = 0;
         byte[] buff = new byte[32];

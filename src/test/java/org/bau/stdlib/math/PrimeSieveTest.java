@@ -32,6 +32,13 @@ public class PrimeSieveTest {
     }
 
     @Test
+    public void testOverflow() {
+        // 0.5 seconds
+        // PrimeSieve sieve = PrimeSieve.generate(100);
+        // assertTrue(sieve.isPrime(9223372031044050449L));
+    }
+
+    @Test
     public void testLarger() {
         long largeN = Integer.MAX_VALUE;
         PrimeSieve sieve = PrimeSieve.generate((int) Math.sqrt(largeN));

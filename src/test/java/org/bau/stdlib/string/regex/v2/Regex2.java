@@ -128,11 +128,19 @@ public class Regex2 {
     private static int appendEscaped(String regex, int i, StringBuilder buff) {
         char c = regex.charAt(++i);
         if ('x' == c) {
-            buff.append(regex.substring(i, i + 3));
-            i += 2;
+            if (i + 3 <= regex.length()) {
+                buff.append(regex.substring(i, i + 3));
+                i += 2;
+            } else {
+                i = regex.length();
+            }
         } else if ('u' == c) {
-            buff.append(regex.substring(i, i + 5));
-            i += 4;
+            if (i + 5 <= regex.length()) {
+                buff.append(regex.substring(i, i + 5));
+                i += 4;
+            } else {
+                i = regex.length();
+            }
         } else if (c >= 'a' && c <= 'z') {
             buff.append(c);
         } else if (c >= 'A' && c <= 'Z') {

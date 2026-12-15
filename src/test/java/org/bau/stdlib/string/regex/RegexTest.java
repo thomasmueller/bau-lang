@@ -96,6 +96,7 @@ public class RegexTest {
         assertMatches("aaabcc", "a+b+c+");
         assertMatches("123abc123", "abc");
         assertMatches("defabcdef", "abc");
+        assertMatches("abc", "");
     }
 
     private static void assertMatches(String text, String regex) {

@@ -53,6 +53,7 @@ public class JsonReader {
         return null;
     }
 
+    // returns null if the key is not found
     public String getString(String key) {
         JsonReader v = get(key);
         if (v == null) {
@@ -61,6 +62,7 @@ public class JsonReader {
         return v.getString();
     }
 
+    // returns -1 if the key is not found
     public long getLong(String key) {
         JsonReader v = get(key);
         if (v == null) {

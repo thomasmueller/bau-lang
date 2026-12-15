@@ -4,6 +4,11 @@ import java.util.Arrays;
 
 public class Image {
 
+    enum Font {
+        FONT3x5,
+        FONT5x6
+    }
+
     private static final int[] FONT3x5 = new int[] { 8338, 45, 24445, 12191, 21157, 31643, 18, 8778, 10530, 2728, 1488,
             5120, 448, 8192, 5268, 31599, 9370, 29671, 31143, 18925, 31183, 31689, 18727, 31727, 31215, 1040, 5136,
             17492, 3640, 5393, 8615, 25450, 23534, 31467, 25166, 15211, 29391, 4815, 31566, 23533, 29847, 31524, 23277,
@@ -39,6 +44,7 @@ public class Image {
     public final int height;
     public int color;
     public int backColor;
+    public Font font = Font.FONT3x5;
 
     Image(int width, int height) {
         this.width = width;
@@ -48,14 +54,37 @@ public class Image {
     }
 
     public int getTextLength(String text, int size) {
-        return text.length() * 4 * size;
+        switch (font) {
+        case FONT3x5:
+            return text.length() * 4 * size;
+        case FONT5x6:
+            return text.length() * 6 * size;
+        }
+        return 0;
     }
 
     public int getTextHeight(String text, int size) {
-        return 6 * size;
+        switch (font) {
+        case FONT3x5:
+            return 7 * size;
+        case FONT5x6:
+            return 7 * size;
+        }
+        return 0;
     }
 
-    public void drawText3x5(int x, int y, String text, int size) {
+    public void drawText(int x, int y, String text, int size) {
+        switch (font) {
+        case FONT3x5:
+            drawText3x5(x, y, text, size);
+            break;
+        case FONT5x6:
+            drawText5x6(x, y, text, size);
+            break;
+        }
+    }
+
+    private void drawText3x5(int x, int y, String text, int size) {
         // size = 1;
         for (int i = 0; i < text.length(); i++, x += 4 * size) {
             char c = text.charAt(i);
@@ -80,7 +109,7 @@ public class Image {
         }
     }
 
-    public void drawText5x6(int x, int y, String text, int size) {
+    private void drawText5x6(int x, int y, String text, int size) {
         // size = 1;
         for (int i = 0; i < text.length(); i++, x += 6 * size) {
             char c = text.charAt(i);
@@ -102,6 +131,11 @@ public class Image {
                 }
             }
         }
+    }
+
+    public Image font(Font font) {
+        this.font = font;
+        return this;
     }
 
     public Image color(int color) {
@@ -154,51 +188,6 @@ public class Image {
         return (int) Math.floor(x);
     }
 
-    public void drawLineAntiAliased(int x0, int y0, int x1, int y1) {
-        if (x0 == x1 || y0 == y1) {
-            drawLine(x0, y0, x1, y1);
-            return;
-        }
-        if (x0 > x1) {
-            int t = x0;
-            x0 = x1;
-            x1 = t;
-        }
-        if (y0 > y1) {
-            int t = y0;
-            y0 = y1;
-            y1 = t;
-        }
-        int N = 8;
-        int M = 15;
-        int I = 255;
-        double k = (double) (y1 - y0) / (x1 - x0);
-        int d = (int) ((k * (1 << M)) + 0.5);
-        imageData[x0 + y0 * width] = (byte) color;
-        imageData[x1 + y1 * width] = (byte) color;
-        int D = 0;
-        while(true) {
-            x0++;
-            x1--;
-            if (x0 > x1) {
-                break;
-            }
-            D += d;
-            if( D > (1 << M)) {
-                y0++;
-                y1--;
-                D -= 1 << M;
-            }
-            int v = D >> (M - N);
-            int c0 = backColor + (((color - backColor) * (I - v)) >> 8);
-            int c1 = backColor + (((color - backColor) * v) >> 8);
-            imageData[x0 + y0 * width] = (byte) c0;
-            imageData[x1 + y1 * width] = (byte) c0;
-            imageData[x0 + (y0 + 1) * width] = (byte) c1;
-            imageData[x1 + (y1 - 1) * width] = (byte) c1;
-        }
-    }
-
     public void drawCircle( int x, int y, int r, boolean fill) {
         int t1 = r / 16;
         int x0 = r;
@@ -232,18 +221,18 @@ public class Image {
     public void drawPoly(int[][] coordinates) {
         int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE;
         int y0 = Integer.MAX_VALUE, y1 = Integer.MIN_VALUE;
-        for(int i = 0; i<coordinates.length; i++) {
+        for (int i = 0; i < coordinates.length; i++) {
             int[] poly = coordinates[i];
-            for(int j = 0; j<poly.length; j+=2) {
-                int x = poly[j], y = poly[j+1];
+            for (int j = 0; j < poly.length; j += 2) {
+                int x = poly[j], y = poly[j + 1];
                 x0 = Math.min(x0, x);
                 y0 = Math.min(y0, y);
                 x1 = Math.max(x1, x);
                 y1 = Math.max(y1, y);
             }
         }
-        for(int x = Math.max(0, x0); x < Math.min(x1, width); x++) {
-            for(int y = Math.max(0, y0); y < Math.min(y1, height); y++) {
+        for (int x = Math.max(0, x0); x <= Math.min(x1, width - 1); x++) {
+            for (int y = Math.max(0, y0); y <= Math.min(y1, height - 1); y++) {
                 if (windingNumber(x, y, coordinates) != 0) {
                     imageData[x + y * width] = (byte) color;
                 }
@@ -255,9 +244,9 @@ public class Image {
         int w = 0;
         for (int i = 0; i < coordinates.length; i++) {
             int[] poly = coordinates[i];
-            for (int j = 0; j < poly.length - 2; j += 2) {
+            for (int j = 0; j < poly.length; j += 2) {
                 int x0 = poly[j], y0 = poly[j + 1];
-                int x1 = poly[j + 2], y1 = poly[j + 3];
+                int x1 = poly[(j + 2) % poly.length], y1 = poly[(j + 3) % poly.length];
                 if (y0 <= y) {
                     if (y1 > y) {
                         if (isLeft(x0, y0, x1, y1, x, y) > 0) {
@@ -279,9 +268,9 @@ public class Image {
     // >0 for P2 left of the line through P0 and P1
     // =0 for P2  on the line
     // <0 for P2  right of the line
-    private int isLeft(int x0, int y0, int x1, int y1, int x2, int y2) {
-        return ( (x1 - x0) * (y2 - y0)
-                - (x2 -  x0) * (y1 - y0) );
+    private long isLeft(int x0, int y0, int x1, int y1, int x2, int y2) {
+        return ( (long) (x1 - x0) * (y2 - y0)
+                - (long) (x2 -  x0) * (y1 - y0) );
     }
 
     public void downscale(int factor) {

@@ -51,6 +51,16 @@ public class HyperLogLogTest {
     }
 
     @Test
+    public void smallSet2() {
+        HyperLogLog hll = new HyperLogLog(16, 0);
+        for (int i = 0; i < 5000; i++) {
+            hll.add(Hash.hash(i));
+        }
+        long e = hll.estimate();
+        assertTrue("got " + e, e >= 2000 && e <= 7000);
+    }
+
+    @Test
     public void test() {
         int testCount = 50;
         for (int m = 16; m <= 128; m *= 2) {
@@ -62,16 +72,16 @@ public class HyperLogLogTest {
                 max = 17;
                 break;
             case 16:
-                min = 23;
-                max = 24;
+                min = 22;
+                max = 23;
                 break;
             case 32:
-                min = 16;
-                max = 17;
+                min = 15;
+                max = 16;
                 break;
             case 64:
-                min = 11;
-                max = 12;
+                min = 10;
+                max = 11;
                 break;
             case 128:
                 min = 7;

@@ -11,6 +11,17 @@ import java.util.Arrays;
 
 import org.bau.stdlib.util.Hash;
 
+/*
+ * Note: This code does not work properly
+ * 1. **Empty input crashes `compress`** (line 137 / line 297): `int[] compressed = new int[data.length * 2];` allocates a size-0 array for empty input, and the first `out[outPos++] = literalLen;` in `lzCompressBlock` throws `ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0`. Minimal reproducer: `LZArith.compress(new byte[0])` → exception at line 297 (lzCompressBlock).
+ * 2. **Output buffer in `expand` is sized from the COMPRESSED length, not the original** (line 187): `byte[] result = new byte[data.length * 10];` — `data` is the compressed stream, which does not store the original length. For highly compressible input (e.g. period-2 pattern: 20_000 bytes → 17 compressed bytes), `result` is only 170 bytes and `expand` crashes with `ArrayIndexOutOfBoundsException: Index 170 out of bounds for length 170` at line 217 (`result[p] = result[p - offset];`). Random data passes only because its compressed size is comparable to the original (result ≥ 1 MB). Minimal reproducer: `LZArith.expand(LZArith.compress(period2Bytes))` with 20_000 bytes of `'a' + (i % 2)`.
+ * 3. **offset==1 runs are broken** (compress/expand mismatch): `lzCompressBlock` emits a run with back-reference offset 1 (repeated bytes), and `compress` then writes NOTHING for the offset (the `if(offset != 1)` guard at line 163 skips both the high byte (line 164-166) and low byte (line 167)). But `expand` always reads the offset bytes — it hardcodes `rle = 0` (the `lza.readBit(1)` at line 194 is commented out), so it goes down the `else` branch and reads a high byte (if runLen > 5) plus a low byte. The stream is misaligned and `expand` crashes with `ArrayIndexOutOfBoundsException: Index -8354 out of bounds for length 130` (line 217). Minimal reproducer: `LZArith.expand(LZArith.compress(new byte[10_000] filled with 0x41))` → exception at line 217. Same root cause for the period-8 pattern test (compressed length 65 → result 650 bytes, error index -12630).
+ * 4. **Dead/mismatched code (design notes, not correctness bugs by themselves):**
+ *  - `compress` writes a trailing `lza.writeBit(1, 0);` (line 174) with context=1 that `expand` never reads — the matching `lza.readBit(1);` in expand (line 194) is commented out, so the `rle` bit is never consumed. This is exactly why bug 3 exists: offset==1 runs are indistinguishable from other runs on the expand side.
+ *  - `import static org.junit.Assert.assertTrue;` (line 4) — production code depends on JUnit for `assertTrue(runLen >= 0)` (line 153).
+ *  - `RLE.runLength(...)` is commented out (line 238) — run detection relies solely on the hash3 back-reference search; dead code path.
+ *  - `expand` cannot know the original length (no header/length field in the stream), which is what makes bug 2 unavoidable without a format change.
+ */
 public class LZArith {
 
     private static int[] DT = new int[128];
@@ -29,7 +40,7 @@ public class LZArith {
     final OutputStream out;
 
     final int[] state;
-    long x1 = 0, x2 = 0xFFFFFFFFL, x = 0;
+    long x1 = 0, x2 = 0xffffffffL, x = 0;
 
     LZArith(InputStream in, OutputStream out) {
         this.in = in;
@@ -133,7 +144,7 @@ public class LZArith {
         ByteArrayInputStream in = new ByteArrayInputStream(data);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         LZArith lza = new LZArith(in, out);
-        int[] compressed = new int[data.length * 2];
+        int[] compressed = new int[data.length * 2 + 1024];
         int len = lza.lzCompressBlock(data, data.length, compressed, 0);
         int prevLiteral = 0;
         int p = 0;

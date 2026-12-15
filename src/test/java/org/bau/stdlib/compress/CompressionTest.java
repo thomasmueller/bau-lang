@@ -1,5 +1,6 @@
 package org.bau.stdlib.compress;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -23,6 +24,7 @@ public class CompressionTest {
         LZ4,
         DEFLATE_BEST,
         SR3,
+        SR3_BLOCK
     }
 
     public static void main(String... args) {
@@ -64,6 +66,11 @@ public class CompressionTest {
             }
             return byteOut.toByteArray();
         }
+        case SR3_BLOCK: {
+            SR3Block sr = new SR3Block(data);
+            int len = sr.compress();
+            return Arrays.copyOf(sr.getOutput(), len);
+        }
         case LZA:
             try {
                 return LZArith.compress(data);
@@ -98,6 +105,11 @@ public class CompressionTest {
                 throw new RuntimeException(e);
             }
             return byteOut.toByteArray();
+        }
+        case SR3_BLOCK: {
+            SR3Block sr = new SR3Block(data);
+            int len = sr.decompress();
+            return Arrays.copyOf(sr.getOutput(), len);
         }
         case LZA:
             try {
@@ -160,7 +172,11 @@ public class CompressionTest {
             byte[] verify = decompress(compress, t);
             long timeDecompress = System.nanoTime() - start;
             assertTrue(timeDecompress >= 0);
-            assertTrue(Arrays.equals(verify, data));
+            for(int i=0; i<verify.length; i++) {
+                if (verify[i]!= data[i])
+                assertEquals("" + i, (int) verify[i], (int) data[i]);
+            }
+            assertTrue("algo: " + t, Arrays.equals(verify, data));
             // System.out.println("Decompress in " + timeDecompress / data.length + " ns/byte");
         }
 

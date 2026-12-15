@@ -2,6 +2,7 @@ package org.bau.stdlib.pdf;
 
 import java.util.ArrayList;
 
+// Build a PDF document. This only works when the file is written as UTF-8.
 public class PDFBuilder {
 
     // See also PDF Reference, pdfreference1.4.pdf
@@ -18,6 +19,7 @@ public class PDFBuilder {
             778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556,
             556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 549, 611, 556, 556, 556, 556, 500, 556,
             500 };
+    private static final int WIDTH_DEFAULT = 556;
 
     private final StringBuilder buff = new StringBuilder();
     private ArrayList<Integer> pageIds = new ArrayList<>();
@@ -44,10 +46,11 @@ public class PDFBuilder {
     public static double measureText(String str, double size) {
         int w = 0;
         for (char c : str.toCharArray()) {
-            if (c >= 32 && c <= 256)
+            if (c >= 32 && c < 256) {
                 w += WIDTHS[c - 32];
-            else
-                w += 556;
+            } else {
+                w += WIDTH_DEFAULT;
+            }
         }
         return w * size / 1000.0;
     }

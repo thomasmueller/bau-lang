@@ -18,10 +18,10 @@ public class UuidTest {
         Uuid u = new Uuid(112989318798340096L, -5844840652695650548L);
         // assertEquals("2024-08-19T15:09:41.859Z 000 aee2f464c7503f0c", u.toHumanReadableString());
 
-        assertEquals("01916b2fd263000aee2f464c7503f0c", u.toShortString());
+        assertEquals("01916b2fd2630002ee2f464c7503f0c", u.toShortString());
         assertEquals(0x1916b2fd263L, u.getTimestampPart());
         assertEquals(0L, u.getCounterPart());
-        assertEquals(0xaee2f464c7503f0cL, u.getRandomPart());
+        assertEquals(0x2ee2f464c7503f0cL, u.getRandomPart());
     }
 
     @Test

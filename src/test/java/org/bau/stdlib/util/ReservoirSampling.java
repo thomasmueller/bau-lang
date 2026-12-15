@@ -25,22 +25,21 @@ public class ReservoirSampling<T> {
     }
 
     public void add(T obj) {
+        count++;
         if (pos < resultSize) {
             array[pos] = obj;
             pos++;
             return;
         }
-        count++;
-        long r = random.nextLong();
         int reduce = (int) Math.min(count, 1_000_000_000);
-        int index = Hash.reduce((int) r, reduce);
+        int index = Hash.reduce(random.nextLong(), reduce);
         if (index < resultSize) {
             array[index] = obj;
         }
     }
 
-    public T[] getArray() {
-        return array;
+    public T getAt(int index) {
+        return array[index];
     }
 
     public long getCount() {

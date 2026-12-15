@@ -123,14 +123,14 @@ public class JsonTest {
     @Test
     public void validateNesting() {
         StringBuilder buff = new StringBuilder();
-        buff.repeat('[', 2000);
+        buff.repeat('[', 999);
         buff.append("0");
-        buff.repeat("]", 2000);
+        buff.repeat("]", 999);
         assertTrue(JsonUtils.validate(buff.toString()));
         buff = new StringBuilder();
-        buff.repeat("[", 2001);
+        buff.repeat("[", 1000);
         buff.append("0");
-        buff.repeat("]", 2001);
+        buff.repeat("]", 1000);
         assertFalse(JsonUtils.validate(buff.toString()));
     }
 

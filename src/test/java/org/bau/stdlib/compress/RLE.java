@@ -36,7 +36,7 @@ public class RLE {
 
     public static int runLength(byte[] data, int pos, int min, int max) {
         byte x = data[pos];
-        if (pos + min >= data.length || x != data[pos + min]) {
+        if (pos + min > data.length || x != data[pos + min - 1]) {
             return 0;
         }
         int i = 1;

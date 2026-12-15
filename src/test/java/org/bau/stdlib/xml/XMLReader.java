@@ -123,8 +123,8 @@ public class XMLReader {
             return result;
         }
         int start = pos++;
-        currentTokenStart = -1;
-        currentTokenEnd = -1;
+        currentTokenStart = 0;
+        currentTokenEnd = 0;
         switch (ch) {
         case '<': {
             if (pos >= xml.length()) {
@@ -205,7 +205,8 @@ public class XMLReader {
         default:
             while (true) {
                 if (pos >= xml.length()) {
-                    return TokenType.ERROR;
+                    pos++;
+                    break;
                 }
                 ch = xml.charAt(pos++);
                 if (ch == '<') {

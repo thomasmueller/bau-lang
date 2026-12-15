@@ -1,5 +1,6 @@
 package org.bau.stdlib.compress;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.fail;
 
 import java.util.Arrays;
@@ -8,10 +9,6 @@ import java.util.Random;
 import org.junit.Test;
 
 public class RLETest {
-
-    public static void main(String... args) {
-
-    }
 
     @Test
     public void test() {
@@ -29,6 +26,29 @@ public class RLETest {
                 fail("\n" + Arrays.toString(data) + " <-> \n" + Arrays.toString(verify));
             }
         }
+    }
+
+    @Test
+    public void small() {
+        assertArrayEquals(new byte[0],
+                RLE.decode(RLE.encode(new byte[0], 3)));
+        assertArrayEquals(new byte[]{1},
+                RLE.decode(RLE.encode(new byte[]{1}, 1)));
+        assertArrayEquals(new byte[]{1, 1},
+                RLE.decode(RLE.encode(new byte[]{1, 1}, 2)));
+        assertArrayEquals(new byte[]{1, 1, 1},
+                RLE.decode(RLE.encode(new byte[]{1, 1, 1}, 2)));
+        assertArrayEquals(new byte[]{1, 1, 1, 1},
+                RLE.decode(RLE.encode(new byte[]{1, 1, 1, 1}, 2)));
+        assertArrayEquals(new byte[]{1},
+                RLE.decode(RLE.encode(new byte[]{1}, 3)));
+
+        assertArrayEquals(new byte[]{2, 1, 2, 3, -128},
+                RLE.encode(new byte[]{1, 2, 3}, 2));
+        assertArrayEquals(new byte[]{-1, 1, -128},
+                RLE.encode(new byte[]{1, 1}, 2));
+        assertArrayEquals(new byte[]{-2, 1, -128},
+                RLE.encode(new byte[]{1, 1, 1}, 2));
     }
 
 }

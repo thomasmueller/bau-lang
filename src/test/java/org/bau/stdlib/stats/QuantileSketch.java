@@ -66,7 +66,7 @@ public class QuantileSketch {
      * Get the approximate value at the specified quantile.
      *
      * @param q the quantile (0.5 for median)
-     * @return the approximation
+     * @return the approximation, or NaN if none
      */
     public double quantile(double q) {
         List<Pair> all = new ArrayList<>();
@@ -75,6 +75,9 @@ public class QuantileSketch {
             for (double v : levels.get(i)) {
                 all.add(new Pair(v, weight));
             }
+        }
+        if (all.isEmpty()) {
+            return Double.NaN;
         }
         all.sort(Comparator.comparingDouble(a -> a.value));
         long totalWeight = all.stream().mapToLong(p -> p.weight).sum();

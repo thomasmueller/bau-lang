@@ -22,6 +22,7 @@ public class RegexSimpleTest {
 
     @Test
     public void matches() {
+        assertMatches("dddd", "");
         assertMatches("dddd", ".+.");
         assertMatches("b", ".");
         assertMatches("acadb", ".");
@@ -82,12 +83,15 @@ public class RegexSimpleTest {
         assertEquals("baNanna", RegexSimple.replaceFirst("bannanna", "n+", "N"));
         assertEquals("baNaNa", "bannanna".replaceAll("n+", "N"));
         assertEquals("baNaNa", RegexSimple.replaceAll("bannanna", "n+", "N"));
+        assertEquals("", RegexSimple.replaceAll("", "a", "b"));
+        assertEquals("abcX", RegexSimple.replaceAll("abc", "$", "X"));
     }
 
     @Test
     public void split() {
         assertEquals("[a, b, c]", Arrays.toString("a, b,   c".split(", *")));
         assertEquals("[a, b, c]", Arrays.toString(RegexSimple.split("a, b,   c", ", *")));
+        assertEquals("[abc]", Arrays.toString(RegexSimple.split("abc", "$")));
     }
 
     public static String randomRegex(Random r, int maxLen, boolean groups) {

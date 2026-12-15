@@ -28,4 +28,11 @@ public class QuantileSketchTest {
         }
     }
 
+    @Test
+    public void empty() {
+        Random random = new Random(1);
+        QuantileSketch sketch = new QuantileSketch(random, 1000);
+        assertTrue(Double.isNaN(sketch.quantile(0.1)));
+    }
+
 }

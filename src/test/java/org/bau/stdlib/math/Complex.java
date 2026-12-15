@@ -2,6 +2,12 @@ package org.bau.stdlib.math;
 
 import java.util.Objects;
 
+/*
+ * This is a very simple implementation and the operations are correct for normal values.
+ * This class does not handle all the edge cases like very large or small values
+ * and NaN: some of the operations can overflow,
+ * and NaN values might not work in the expected way.
+ */
 public class Complex {
 
     private final double re;
@@ -28,6 +34,7 @@ public class Complex {
         return new Complex(re, -im);
     }
 
+    // can possibly overflow with large values
     public double abs() {
         return Math.sqrt(re * re + im * im);
     }
@@ -40,6 +47,7 @@ public class Complex {
         return new Complex(re * re - im * im, 2 * re * im);
     }
 
+    // can possibly overflow with large values
     public Complex reciprocal() {
         double scale = re * re + im * im;
         return new Complex(re / scale, -im / scale);
@@ -108,6 +116,7 @@ public class Complex {
         return rea + ima;
     }
 
+    // not fully correct for NaN entries
     public boolean equals(Object x) {
         if (x == null)
             return false;

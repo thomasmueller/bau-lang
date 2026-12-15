@@ -19,13 +19,12 @@ public class SR3 {
         }
     }
 
+    final int[] state;
     final InputStream in;
     final OutputStream out;
     int di1 = 5;
     int h;
-    final int[] state;
-
-    long x1 = 0, x2 = 0xFFFFFFFFL, x = 0;
+    long x1 = 0, x2 = 0xffffffffL, x = 0;
 
     public static void main(String[] args) throws Exception {
         if (args.length != 3) {
@@ -49,7 +48,7 @@ public class SR3 {
         System.out.printf("Done in %.2f sec%n", (System.currentTimeMillis() - start) / 1000.0);
     }
 
-    SR3(InputStream in, OutputStream out) {
+    public SR3(InputStream in, OutputStream out) {
         this.in = in;
         this.out = out;
         state = new int[(1024 + 1024) * 258];
@@ -65,26 +64,26 @@ public class SR3 {
         int n = tc & 127;
         int p = tc >>> 9;
         if (n < 127) {
-            tc = (tc + 1) & 0xFFFFFFFF;
+            tc = (tc + 1) & 0xffffffff;
         }
         long delta = ((long) (bit << 23) - (long) p) * (long) DT[n];
-        tc = (int) ((tc + (delta & 0xFFFFFF80L)) & 0xFFFFFFFFL);
+        tc = (int) ((tc + (delta & 0xffffff80L)) & 0xffffffffL);
         state[cxt] = tc;
     }
 
     void writeBit(int cxt, int bit) throws IOException {
         int p = probability(cxt);
-        long xmid = (x1 + (((x2 - x1) & 0xFFFFFFFFL) >>> 12) * p) & 0xFFFFFFFFL;
+        long xmid = (x1 + (((x2 - x1) & 0xffffffffL) >>> 12) * p) & 0xffffffffL;
         if (bit == 1) {
             x2 = xmid;
         } else {
-            x1 = (xmid + 1) & 0xFFFFFFFFL;
+            x1 = (xmid + 1) & 0xffffffffL;
         }
         update(cxt, bit);
-        while (((x1 ^ x2) & 0xFF000000L) == 0) {
+        while (((x1 ^ x2) & 0xff000000L) == 0) {
             out.write((int) (x2 >>> 24));
-            x1 = (x1 << 8) & 0xFFFFFFFFL;
-            x2 = ((x2 << 8) + 255) & 0xFFFFFFFFL;
+            x1 = (x1 << 8) & 0xffffffffL;
+            x2 = ((x2 << 8) + 255) & 0xffffffffL;
         }
     }
 
@@ -102,14 +101,9 @@ public class SR3 {
         writeBit(cxt + (b >> 1), b & 1);
     }
 
-    void flush() throws IOException {
-        out.write((int) (x1 >>> 24));
-        out.flush();
-    }
-
     void initRead() throws IOException {
         for (int i = 0; i < 4; i++) {
-            x = ((x << 8) + (in.read() & 0xFF)) & 0xFFFFFFFFL;
+            x = ((x << 8) + (in.read() & 0xff)) & 0xffffffffL;
         }
     }
 
@@ -137,10 +131,10 @@ public class SR3 {
             x1 = xmid + 1;
         }
         update(cxt, bit);
-        while (((x1 ^ x2) & 0xFF000000L) == 0) {
-            x1 = (x1 << 8) & 0xFFFFFFFFL;
-            x2 = ((x2 << 8) + 255) & 0xFFFFFFFFL;
-            x = ((x << 8) + (in.read() & 0xFF)) & 0xFFFFFFFFL;
+        while (((x1 ^ x2) & 0xff000000L) == 0) {
+            x1 = (x1 << 8) & 0xffffffffL;
+            x2 = ((x2 << 8) + 255) & 0xffffffffL;
+            x = ((x << 8) + (in.read() & 0xff)) & 0xffffffffL;
         }
         return bit;
     }
@@ -151,10 +145,10 @@ public class SR3 {
         while (true) {
             int r = t4[h];
             int cxt;
-            if ((r & 0xFFFFFFFFL) >= 0x04000000L) {
+            if ((r & 0xffffffffL) >= 0x04000000L) {
                 cxt = 1024 + (r >>> 20);
             } else {
-                cxt = c1 | ((r >>> 16) & 0x3F00);
+                cxt = c1 | ((r >>> 16) & 0x3f00);
             }
             cxt *= 258;
             int c = in.read();
@@ -162,39 +156,39 @@ public class SR3 {
                 // EOF marker
                 writeBit(cxt, 1);
                 writeBit(cxt + 1, 0);
-                writeByte(cxt + 2, r & 0xFF);
+                writeByte(cxt + 2, r & 0xff);
                 break;
             }
             int comp3 = (c * 0x010101) ^ r;
-            if ((comp3 & 0xFF) == 0) {
+            if ((comp3 & 0xff) == 0) {
                 // match first
                 writeBit(cxt, 0);
-                if ((r & 0xFFFFFFFFL) < 0x3F000000L) {
+                if ((r & 0xffffffffL) < 0x3f000000L) {
                     t4[h] += 0x01000000;
                 }
-            } else if ((comp3 & 0xFF00) == 0) {
+            } else if ((comp3 & 0xff00) == 0) {
                 // match second
                 writeBit(cxt, 1);
                 writeBit(cxt + 1, 1);
                 writeBit(cxt + 2, 0);
-                t4[h] = (r & 0xFF0000) | ((r << 8) & 0xFF00) | c | 0x01000000;
-            } else if ((comp3 & 0xFF0000) == 0) {
+                t4[h] = (r & 0xff0000) | ((r << 8) & 0xff00) | c | 0x01000000;
+            } else if ((comp3 & 0xff0000) == 0) {
                 // match third
                 writeBit(cxt, 1);
                 writeBit(cxt + 1, 1);
                 writeBit(cxt + 2, 1);
-                t4[h] = ((r << 8) & 0xFFFF00) | c | 0x01000000;
+                t4[h] = ((r << 8) & 0xffff00) | c | 0x01000000;
             } else {
                 // literal
                 writeBit(cxt, 1);
                 writeBit(cxt + 1, 0);
                 writeByte(cxt + 2, c);
-                t4[h] = ((r << 8) & 0xFFFF00) | c;
+                t4[h] = ((r << 8) & 0xffff00) | c;
             }
             c1 = c;
-            h = (h * (5 << di1) + c + 1) & 0xFFFFFF;
+            h = (h * (5 << di1) + c + 1) & 0xffffff;
         }
-        flush();
+        out.write((int) (x1 >>> 24));
         out.flush();
     }
 
@@ -205,40 +199,40 @@ public class SR3 {
         while (true) {
             int r = t4[h];
             int cxt;
-            if ((r & 0xFFFFFFFFL) >= 0x04000000L) {
+            if ((r & 0xffffffffL) >= 0x04000000L) {
                 cxt = 1024 + (r >>> 20);
             } else {
-                cxt = c1 | ((r >>> 16) & 0x3F00);
+                cxt = c1 | ((r >>> 16) & 0x3f00);
             }
             cxt *= 258;
             if (readBit(cxt) == 1) {
                 if (readBit(cxt + 1) == 1) {
                     if (readBit(cxt + 2) == 1) {
                         // match third
-                        c1 = (r >>> 16) & 0xFF;
-                        t4[h] = ((r << 8) & 0xFFFF00) | c1 | 0x01000000;
+                        c1 = (r >>> 16) & 0xff;
+                        t4[h] = ((r << 8) & 0xffff00) | c1 | 0x01000000;
                     } else {
                         // match second
-                        c1 = (r >>> 8) & 0xFF;
-                        t4[h] = (r & 0xFF0000) | ((r << 8) & 0xFF00) | c1 | 0x01000000;
+                        c1 = (r >>> 8) & 0xff;
+                        t4[h] = (r & 0xff0000) | ((r << 8) & 0xff00) | c1 | 0x01000000;
                     }
                 } else {
                     // literal
                     c1 = readByte(cxt + 2);
-                    if (c1 == (r & 0xFF)) {
+                    if (c1 == (r & 0xff)) {
                         break; // EOF
                     }
-                    t4[h] = ((r << 8) & 0xFFFF00) | c1;
+                    t4[h] = ((r << 8) & 0xffff00) | c1;
                 }
             } else {
                 // match first
-                c1 = r & 0xFF;
-                if ((r & 0xFFFFFFFFL) < 0x3F000000L) {
+                c1 = r & 0xff;
+                if ((r & 0xffffffffL) < 0x3f000000L) {
                     t4[h] = r + 0x01000000;
                 }
             }
             out.write(c1);
-            h = (h * (5 << di1) + c1 + 1) & 0xFFFFFF;
+            h = (h * (5 << di1) + c1 + 1) & 0xffffff;
         }
         out.flush();
     }

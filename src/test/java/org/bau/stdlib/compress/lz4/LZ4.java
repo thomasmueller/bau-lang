@@ -1,7 +1,5 @@
 package org.bau.stdlib.compress.lz4;
 
-import static org.junit.Assert.assertTrue;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -15,64 +13,79 @@ public class LZ4 {
     private final int[] hashTable = new int[4 * 1024];
 
     public static void main(String... args) throws IOException {
-        if (args.length == 3 && args[0].equals("-d")) {
-            String inputFileName = args[1];
-            String outputFileName = args[2];
-            try {
-                long result = decompressFile(inputFileName, outputFileName);
-                assertTrue(result >= 0);
-                // System.out.println("Decompressed " + result + " bytes");
-            } catch (Exception e) {
-                System.out.println("Failed to decompress " + inputFileName + " to " + outputFileName + ": " + e);
-                e.printStackTrace();
-            }
-        } else if (args.length == 2 && args[0].equals( "-d") && args[1].equals("-")) {
-            try {
-                decompressStream(System.in, System.out);
-            } catch (Exception e) {
-                System.out.println("Failed to decompress stdin: "+ e);
-                e.printStackTrace();
-            }
-        } else if (args.length >= 2 && (args[0].equals("-1") || args[0].equals("-2") || args[0].equals("-3")
-            || args[0].equals("-4") || args[0].equals("-5") || args[0].equals("-6")
-            || args[0].equals("-7") || args[0].equals("-8") || args[0].equals("-9")))  {
-            int level = args[0].charAt(1) - '0';
-            if (args.length == 3) {
-                String inputFileName = args[1];
-                String outputFileName = args[2];
-                try {
-                    long result = compressFile(inputFileName, outputFileName, level);
-                    assertTrue(result >= 0);
-                    // System.out.println("Compressed " + result + " bytes");
-                } catch (Exception e) {
-                    System.out.println("Failed to compress " + inputFileName + " to " + outputFileName + ": " + e);
-                    e.printStackTrace();
+        boolean quiet = false;
+        for (int i = 0; i < args.length; i++) {
+            String a = args[i];
+            if ("-q".equals(a)) {
+                quiet = true;
+            } else if ("-d".equals(a)) {
+                String inputFileName = args[++i];
+                if ("-".equals(inputFileName)) {
+                    try {
+                        decompressStream(System.in, System.out);
+                    } catch (Exception e) {
+                        System.out.println("Failed to decompress stdin: " + e);
+                        e.printStackTrace();
+                        System.exit(1);
+                    }
+                } else {
+                    String outputFileName = args[++i];
+                    try {
+                        long result = decompressFile(inputFileName, outputFileName);
+                        if (!quiet) {
+                            System.out.println("Decompressed " + result + " bytes");
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Failed to decompress " + inputFileName + " to " + outputFileName + ": " + e);
+                        e.printStackTrace();
+                        System.exit(1);
+                    }
                 }
-            } else if (args.length == 2 && args[1].equals("-")) {
-                try {
-                    compressStream(System.in, System.out, level);
-                } catch (Exception e) {
-                    System.out.println("Failed to compress stdin: "+ e);
-                    e.printStackTrace();
+            } else if (a.equals("-1") || a.equals("-2") || a.equals("-3") || a.equals("-4") || a.equals("-5")
+                    || a.equals("-6") || a.equals("-7") || a.equals("-8") || a.equals("-9")) {
+                int level = a.charAt(1) - '0';
+                String inputFileName = args[++i];
+                if ("-".equals(inputFileName)) {
+                    try {
+                        compressStream(System.in, System.out, level);
+                    } catch (Exception e) {
+                        System.out.println("Failed to compress stdin: " + e);
+                        e.printStackTrace();
+                        System.exit(1);
+                    }
+                } else {
+                    String outputFileName = args[++i];
+                    try {
+                        long result = compressFile(inputFileName, outputFileName, level);
+                        if (!quiet) {
+                            System.out.println("Compressed " + result + " bytes");
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Failed to compress " + inputFileName + " to " + outputFileName + ": " + e);
+                        e.printStackTrace();
+                        System.exit(1);
+                    }
                 }
-            }
-        } else if (args.length == 2 && args[0].equals("-h")) {
-            if (args[1].equals("-")) {
-                try {
-                    int result = xxhashStream(System.in);
-                    System.out.printf("%08x\n", result);
-                } catch (Exception e) {
-                    System.out.println("Failed to read: "+ e);
-                    e.printStackTrace();
-                }
-            } else {
-                String inputFileName = args[1];
-                try {
-                    int result = xxhashFile(inputFileName);
-                    System.out.printf("%08x\n", result);
-                } catch (Exception e) {
-                    System.out.println("Failed to read " + inputFileName + ": " + e);
-                    e.printStackTrace();
+            } else if (a.equals("-h")) {
+                String inputFileName = args[++i];
+                if ("-".equals(inputFileName)) {
+                    try {
+                        int result = xxhashStream(System.in);
+                        System.out.printf("%08x\n", result);
+                    } catch (Exception e) {
+                        System.out.println("Failed to read: " + e);
+                        e.printStackTrace();
+                        System.exit(1);
+                    }
+                } else {
+                    try {
+                        int result = xxhashFile(inputFileName);
+                        System.out.printf("%08x\n", result);
+                    } catch (Exception e) {
+                        System.out.println("Failed to read " + inputFileName + ": " + e);
+                        e.printStackTrace();
+                        System.exit(1);
+                    }
                 }
             }
         }
@@ -87,7 +100,7 @@ public class LZ4 {
     private static int readFully(InputStream in, byte[] buffer, int pos, int len) throws IOException {
         int blockRead = 0;
         while (blockRead < len) {
-            int bytesRead = in.read(buffer, blockRead, len - blockRead);
+            int bytesRead = in.read(buffer, blockRead + pos, len - blockRead);
             if (bytesRead == -1) {
                 return blockRead;
             }
@@ -281,6 +294,9 @@ public class LZ4 {
         return runLen;
     }
 
+    // compress
+    // the buffers need to have sufficient size and padding at the end;
+    // can throw IllegalArgumentException and ArrayOutOfBoundsException
     public int compressBlock(byte[] inData, int inLen, byte[] outData, int outPos) {
         if (inLen > inData.length) {
             throw new IllegalArgumentException("Buffer too small");
@@ -393,6 +409,9 @@ public class LZ4 {
         data[pos + 3] = (byte) (x >> 24);
     }
 
+    // decompress
+    // the buffers need to have sufficient size and padding at the end;
+    // can throw IllegalArgumentException and ArrayOutOfBoundsException
     public static int decompressBlock(byte[] inData, int inLen, byte[] outData, int outPos) {
         if (inLen > inData.length) {
             throw new IllegalArgumentException("Buffer too small");

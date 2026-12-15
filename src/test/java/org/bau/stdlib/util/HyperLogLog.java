@@ -26,6 +26,8 @@ public class HyperLogLog {
         this.m = m;
         double am;
         switch (m) {
+        case 16:
+            am = 0.673;
         case 32:
             am = 0.697;
             break;
@@ -56,9 +58,10 @@ public class HyperLogLog {
         }
         double sum = 0;
         int countZero = 0;
-        for(int c : counters) {
+        for (int c : counters) {
             countZero += c == 0 ? 1 : 0;
-            sum += 1. / (1L << (c & 0xff));
+            sum += 1. / Math.pow(2, c & 0xff);
+            // this can overflow: (1L << (c & 0xff))
         }
         if (sum == 0) {
             sum = 1;

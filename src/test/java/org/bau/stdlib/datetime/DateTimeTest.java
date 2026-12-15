@@ -49,6 +49,28 @@ public class DateTimeTest {
     }
 
     @Test
+    public void isValid() {
+        Random r = new Random(0);
+        for (int i = 0; i < 500; i++) {
+            int year = r.nextInt(9000) - 100;
+            int month = r.nextInt(20) - 2;
+            int day = r.nextInt(40) - 2;
+            boolean valid = true;
+            if (year < 0 || year >= 8192 || month < 0 || month >= 16 || day < 0 || day >= 32) {
+                valid = false;
+            } else {
+                try {
+                    LocalDateTime.of(year, month, day, 0, 0, 0);
+                } catch (Exception e) {
+                    valid = false;
+                }
+            }
+            boolean test = DateTime.isValidDate(year, month, day);
+            assertEquals(year + " " + month + " " + day, valid, test);
+        }
+    }
+
+    @Test
     public void duration() {
         // many ways to do the same
         assertEquals(900, TimeUnit.MINUTES.toSeconds(15));
@@ -61,7 +83,7 @@ public class DateTimeTest {
         assertEquals(900, Duration.of(15, ChronoUnit.MINUTES).get(ChronoUnit.SECONDS));
 
         assertEquals(900, TimeConvert.ofMinutes(15).toSeconds());
-        assertEquals(Duration.ofDays(1).toMillis(), TimeConvert.ofDays(1).toMillis());
+        assertEquals(Duration.ofDays(7).toMillis(), TimeConvert.ofWeeks(1).toMillis());
         assertEquals(Duration.ofHours(1).toMinutes(), TimeConvert.ofHours(1).toMinutes());
         assertEquals(Duration.ofDays(1).toHours(), TimeConvert.ofDays(1).toHours());
         assertEquals(Duration.ofHours(48).toDays(), TimeConvert.ofHours(48).toDays());
@@ -74,6 +96,20 @@ public class DateTimeTest {
         assertEquals(-1_000_000_000, TimeConvert.ofDays(-1_000_000_000).toDays());
         assertEquals(1_000_000, TimeConvert.ofDays(7_000_000).toWeeks());
         assertEquals(1_000_000_000L, TimeConvert.ofSeconds(1).toNanos());
+
+
+        Random r = new Random(42);
+        for (int i = 0; i < 100; i++) {
+            long days = r.nextInt(5000) - 2500;
+            assertEquals(Duration.ofDays(days).toMillis(), TimeConvert.ofDays(days).toMillis());
+            assertEquals(Duration.ofHours(days * 24L).toSeconds(), TimeConvert.ofDays(days).toSeconds());
+            assertEquals(Duration.ofHours(days * 24L).toMinutes(), TimeConvert.ofDays(days).toMinutes());
+            assertEquals(Duration.ofHours(days * 24L).toDays(), TimeConvert.ofDays(days).toDays());
+            long weeks = days / 7L;
+            assertEquals(Duration.ofDays(weeks * 7L).toMillis(), TimeConvert.ofWeeks(weeks).toMillis());
+        }
+
+
     }
 
     @Test
@@ -92,6 +128,8 @@ public class DateTimeTest {
         assertEquals("year: 2001, month: 12, day: 31, hours: 23, minutes: 59, seconds: 36, millis: 123",
                 DateTime.formatDateTime(info,
                         "year: YYYY, month: MM, day: DD, hours: hh, minutes: mm, seconds: ss, millis: fff"));
+        assertEquals("01", DateTime.formatDateTime(info, "YY"));
+        assertEquals("2001", DateTime.formatDateTime(info, "YYYY"));
     }
 
     @Test
@@ -125,6 +163,32 @@ public class DateTimeTest {
         assertEquals(31, info.day);
         assertEquals(23, info.hour);
         assertEquals(59, info.minute);
+        info = DateTime.getDateTimeInfo(0);
+        assertEquals(1970, info.year);
+        assertEquals(1, info.month);
+        assertEquals(1, info.day);
+        assertEquals(0, info.hour);
+        assertEquals(0, info.minute);
+        assertEquals(0, info.second);
+        assertEquals(0, info.millis);
+        info = DateTime.getDateTimeInfo(1);
+        assertEquals(1970, info.year);
+        assertEquals(1, info.month);
+        assertEquals(1, info.day);
+        assertEquals(0, info.hour);
+        assertEquals(0, info.minute);
+        assertEquals(0, info.second);
+        assertEquals(1, info.millis);
+        assertEquals(4, DateTime.getDayOfWeek(0));
+        info = DateTime.getDateTimeInfo(-1);
+        assertEquals(1969, info.year);
+        assertEquals(12, info.month);
+        assertEquals(31, info.day);
+        assertEquals(23, info.hour);
+        assertEquals(59, info.minute);
+        assertEquals(59, info.second);
+        assertEquals(999, info.millis);
+        assertEquals(3, DateTime.getDayOfWeek(-1));
         for (int year = 0; year < 2_500; year++) {
             assertEquals("year: " + year, DateTime.isLeapYear(year), Year.isLeap(year));
             for (int month = 0; month <= 13; month++) {

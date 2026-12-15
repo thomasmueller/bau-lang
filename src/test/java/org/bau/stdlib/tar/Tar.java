@@ -23,7 +23,7 @@ public class Tar {
             pos = (pos + 511) / 512 * 512;
             if (e.type != '0') {
                 continue;
-            } else if (e.name.startsWith(".")) {
+            } else if (e.name.startsWith("._")) {
                 // Mac OS resource forks
                 continue;
             } else if (e.name.indexOf("/._") >= 0) {

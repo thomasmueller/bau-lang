@@ -6,6 +6,7 @@ public class JsonUtils {
 
     /**
      * Try to minify.
+     * No validation is made.
      *
      * @param json the JSON string
      * @return the pretty JSON string, or null if parsing fails
@@ -96,7 +97,7 @@ public class JsonUtils {
      * considered valid (including overlong sequences, errors in surrogate pairs,
      * truncated sequences etc).
      *
-     * The maximum nesting level is 2000; deeper nesting is considered invalid.
+     * The maximum nesting level is 1000; deeper nesting is considered invalid.
      *
      * @param json the JSON string
      * @return if the JSON is considered valid.
@@ -107,7 +108,7 @@ public class JsonUtils {
     }
 
     private static boolean validateJson(JsonReader t, int level) {
-        if (level > 2000) {
+        if (level >= 1000) {
             return false;
         }
         switch (t.getTokenType()) {

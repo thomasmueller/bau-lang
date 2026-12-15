@@ -8,12 +8,18 @@ import org.junit.Test;
 public class BloomFilterTest {
 
     @Test
+    public void empty() {
+        BloomFilter f = BloomFilter.construct(0, 1.0);
+        f.add(10);
+    }
+
+    @Test
     public void calculateBits() {
         assertEquals(9_585_059, BloomFilter.calculateBits(1_000_000, 0.01));
         // test some extreme values
-        assertEquals(0, BloomFilter.calculateBits(1, 1.0));
+        assertEquals(1, BloomFilter.calculateBits(1, 1.0));
         assertEquals(1, BloomFilter.calculateBits(1, 0.99));
-        assertEquals(0, BloomFilter.calculateBits(0, 0.0));
+        assertEquals(1, BloomFilter.calculateBits(0, 0.0));
         assertTrue(BloomFilter.calculateBits(Integer.MAX_VALUE, 0.0) > Integer.MAX_VALUE);
     }
 
@@ -41,7 +47,7 @@ public class BloomFilterTest {
         assertEquals(960, f.getBitCount());
         assertEquals(7, f.getK());
         f = BloomFilter.construct(0, 0.01);
-        assertEquals(0, f.getBitCount());
+        assertEquals(64, f.getBitCount());
         assertEquals(1, f.getK());
     }
 

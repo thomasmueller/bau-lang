@@ -91,4 +91,13 @@ public class PDFBuilderTest {
                 + "", builder.toString());
     }
 
+    @Test
+    public void measureText() {
+        StringBuilder buff = new StringBuilder();
+        for (int i = 0; i < 1024; i++) {
+            buff.append((char) i);
+        }
+        PDFBuilder.measureText(buff.toString(), 1.0);
+    }
+
 }

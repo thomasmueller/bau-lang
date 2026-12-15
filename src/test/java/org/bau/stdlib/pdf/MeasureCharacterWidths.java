@@ -19,7 +19,6 @@ public class MeasureCharacterWidths {
 
         String fontName = "Helvetica";
 
-
         String[] fonts = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
         System.out.println("Available fonts");
         for (String f : fonts) {

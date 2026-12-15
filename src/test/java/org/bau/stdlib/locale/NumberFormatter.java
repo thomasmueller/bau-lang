@@ -2,6 +2,10 @@ package org.bau.stdlib.locale;
 
 import java.nio.charset.StandardCharsets;
 
+/**
+ * The minimal group size is 1.
+ * Use a large value, e.g. 100 if no group separator is needed.
+ */
 public class NumberFormatter {
 
     private static void reverse(byte[] data, int len) {
@@ -26,11 +30,14 @@ public class NumberFormatter {
     }
 
     public static String format(long value, byte groupSeparatorChar, int groupSizeSmall, int groupSizeLarge) {
-        byte[] buff = new byte[20];
+        byte[] buff = new byte[38];
+        groupSizeSmall = Math.max(groupSizeSmall, 1);
+        groupSizeLarge = Math.max(groupSizeLarge, 1);
         int group = groupSizeSmall;
+        int factor = value < 0 ? -1 : 1;
         int pos = 0;
         while (true) {
-            buff[pos] = (byte) ('0' + (value % 10));
+            buff[pos] = (byte) ('0' + factor * (value % 10));
             pos++;
             value /= 10;
             if (value == 0) {
@@ -42,6 +49,9 @@ public class NumberFormatter {
                 pos++;
                 group = groupSizeLarge;
             }
+        }
+        if (factor < 0) {
+            buff[pos++] = '-';
         }
         reverse(buff, pos);
         return new String(buff, 0, pos);

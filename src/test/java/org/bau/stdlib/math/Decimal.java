@@ -1,6 +1,7 @@
 package org.bau.stdlib.math;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 import org.bau.stdlib.math.bigint.Int128;
 
@@ -156,7 +157,7 @@ public class Decimal {
             pos--;
         }
         if (exp != 0) {
-            buff[pos++] = 'E';
+            buff[pos++] = 'e';
             if (exp < 0) {
                 buff[pos++] = '-';
                 exp = -exp;
@@ -193,7 +194,7 @@ public class Decimal {
         if (comp != 0) {
             return comp;
         }
-        comp = Integer.compare(exponent, other.exponent);
+        comp = sign * Integer.compare(exponent, other.exponent);
         if (comp != 0) {
             return comp;
         }
@@ -266,6 +267,11 @@ public class Decimal {
         }
         Decimal o = (Decimal) other;
         return sign == o.sign && exponent == o.exponent && mantissa == o.mantissa;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(exponent, mantissa, sign);
     }
 
 }
