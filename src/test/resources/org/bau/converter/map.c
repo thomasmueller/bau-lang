@@ -891,7 +891,7 @@ void _main() {
 /*
 
 fun hashCode(data i8[]) int
-4 bytes at a time if possible
+calculate the hash of a byte array, 4 bytes at a time if possible
 
 fun ord(s i8[]) const int
 The value of the first byte in the string. 0 if the string is empty.

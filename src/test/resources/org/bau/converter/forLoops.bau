@@ -1,6 +1,6 @@
 fun T[].elements() T
     if this.len
-        i := 0..this.len
+        i := 0 .. this.len
         loop
             _ : this[i]
             return _
@@ -19,7 +19,7 @@ fun newPair(value T, index int) pair(T)
 
 fun pairs(array T[]) pair(T)
     if array.len
-        i := 0..array.len
+        i := 0 .. array.len
         loop
             _ : newPair(array[i], i)
             return _

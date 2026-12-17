@@ -2,6 +2,7 @@ package org.bau.ena.types;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -34,8 +35,8 @@ public final class TypeChecker {
     }
 
     public Result infer(Stmt.EnaProgram program) {
-        Map<Expr, EnaType> exprT = new HashMap<>();
-        Map<Stmt, EnaType> stmtT = new HashMap<>();
+        Map<Expr, EnaType> exprT = new IdentityHashMap<>();
+        Map<Stmt, EnaType> stmtT = new IdentityHashMap<>();
         Map<String, EnaType.Struct> structs = new HashMap<>();
         Map<String, EnaType.Fun> funcs = new HashMap<>();
 
@@ -66,14 +67,8 @@ public final class TypeChecker {
         Scope global = new Scope(null, structs, funcs);
 
         // infer top-level statements (globals)
-        for (Stmt item : program.items()) {
-            if (item instanceof Stmt.Assign a && a.target() instanceof Expr.Variable v) {
-                EnaType vt = inferExpr(a.value(), global, exprT);
-                global.vars.put(v.name(), vt);
-                a.target().setType(vt);
-                a.value().setType(vt);
-            }
-        }
+        for (Stmt item : program.items())
+            inferStmt(item, global, exprT, stmtT);
 
         // check function bodies
         for (Stmt item : program.items()) {
@@ -82,9 +77,6 @@ public final class TypeChecker {
                 for (int i = 0; i < fn.params().length; i++)
                     s.vars.put(fn.params()[i].name(), fromName(fn.params()[i].type()));
                 inferBlock(fn.body(), s, exprT, stmtT);
-                // annotate function body expressions
-                for (Expr e : exprT.keySet())
-                    e.setType(exprT.get(e));
             }
         }
         return new Result(exprT, stmtT);
@@ -101,8 +93,10 @@ public final class TypeChecker {
             // gain EnaTypes
             EnaType t = inferExpr(a.value(), s, exprT);
             inferExpr(a.target(), s, exprT);
-            if (a.target() instanceof Expr.Variable v)
+            if (a.target() instanceof Expr.Variable v) {
                 s.vars.put(v.name(), t);
+                exprT.put(v, t);
+            }
             stmtT.put(st, EnaType.VOID);
         } else if (st instanceof Stmt.ExprStmt e) {
             inferExpr(e.expr(), s, exprT);
@@ -131,7 +125,6 @@ public final class TypeChecker {
         if (e instanceof Expr.Literal l) {
             EnaType t = (l.value() instanceof Long) ? EnaType.INT : (l.value() instanceof Double ? EnaType.REAL : EnaType.TEXT);
             exprT.put(e, t);
-            e.setType(t);
             return t;
         }
         if (e instanceof Expr.Variable v) {
@@ -139,13 +132,11 @@ public final class TypeChecker {
             if (t == null)
                 t = EnaType.UNKNOWN;
             exprT.put(e, t);
-            e.setType(t);
             return t;
         }
         if (e instanceof Expr.Paren p) {
             EnaType t = inferExpr(p.inner(), s, exprT);
             exprT.put(e, t);
-            e.setType(t);
             return t;
         }
         if (e instanceof Expr.NewArray na) {
@@ -154,41 +145,36 @@ public final class TypeChecker {
             EnaType elem = fromName(na.baseType());
             EnaType t = new EnaType.Array(elem);
             exprT.put(e, t);
-            e.setType(t);
             return t;
         }
         if (e instanceof Expr.Index ix) {
             // Special case: EnaTypeName[len] is array creation of a user-defined EnaType
             if (ix.target() instanceof Expr.Variable v && s.structs.containsKey(v.name())) {
                 EnaType.Struct st = s.structs.get(v.name());
+                exprT.put(ix.target(), st);
                 inferExpr(ix.index(), s, exprT);
                 EnaType t = new EnaType.Array(st);
                 exprT.put(e, t);
-                e.setType(t);
                 return t;
             }
             EnaType ct = inferExpr(ix.target(), s, exprT);
             EnaType t = (ct instanceof EnaType.Array arr) ? arr.elem() : EnaType.UNKNOWN;
             inferExpr(ix.index(), s, exprT);
             exprT.put(e, t);
-            e.setType(t);
             return t;
         }
         if (e instanceof Expr.Member m) {
             EnaType tt = inferExpr(m.target(), s, exprT);
             if (tt instanceof EnaType.Array) {
                 exprT.put(e, EnaType.INT);
-                e.setType(EnaType.INT);
                 return EnaType.INT;
             }
             if (tt instanceof EnaType.Struct st) {
                 EnaType t = st.fields().getOrDefault(m.name(), EnaType.UNKNOWN);
                 exprT.put(e, t);
-                e.setType(t);
                 return t;
             }
             exprT.put(e, EnaType.UNKNOWN);
-            e.setType(EnaType.UNKNOWN);
             return EnaType.UNKNOWN;
         }
         if (e instanceof Expr.Call c) {
@@ -201,7 +187,6 @@ public final class TypeChecker {
                     for (Expr a : c.args())
                         inferExpr(a, s, exprT);
                     exprT.put(e, f.ret());
-                    e.setType(f.ret());
                     return f.ret();
                 }
                 EnaType.Struct st = s.structs.get(fv.name());
@@ -209,21 +194,18 @@ public final class TypeChecker {
                     for (Expr a : c.args())
                         inferExpr(a, s, exprT);
                     exprT.put(e, st);
-                    e.setType(st);
                     return st;
                 }
                 if ("format".equals(fv.name())) {
                     for (Expr a : c.args())
                         inferExpr(a, s, exprT);
                     exprT.put(e, EnaType.TEXT);
-                    e.setType(EnaType.TEXT);
                     return EnaType.TEXT;
                 }
             }
             for (Expr a : c.args())
                 inferExpr(a, s, exprT);
             exprT.put(e, EnaType.UNKNOWN);
-            e.setType(EnaType.UNKNOWN);
             return EnaType.UNKNOWN;
         }
         if (e instanceof Expr.Unary u) {
@@ -268,7 +250,6 @@ public final class TypeChecker {
                 break;
             }
             exprT.put(e, t);
-            e.setType(t);
             return t;
         }
         exprT.put(e, EnaType.UNKNOWN);

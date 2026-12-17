@@ -33,9 +33,9 @@ fun murmur3_32_old(data i8[]) i32
         j := 0 .. data.len - 3
         loop 1
             x := i32(((data[j]! & 0xff)) |
-                ((data[j + 1]! & 0xff) << 8) |
-                ((data[j + 2]! & 0xff) << 16) |
-                ((data[j + 3]! & 0xff) << 24))
+                    ((data[j + 1]! & 0xff) << 8) |
+                    ((data[j + 2]! & 0xff) << 16) |
+                    ((data[j + 3]! & 0xff) << 24))
             x *= c1
             x = rotLefti32(x, 15)
             x *= c2
@@ -83,9 +83,9 @@ fun murmur3_32(data i8[]) i32
         j := 0 .. data.len - 3
         loop 1
             x := i32(((data[j]! & 0xff)) |
-                ((data[j + 1]! & 0xff) << 8) |
-                ((data[j + 2]! & 0xff) << 16) |
-                ((data[j + 3]! & 0xff) << 24))
+                    ((data[j + 1]! & 0xff) << 8) |
+                    ((data[j + 2]! & 0xff) << 16) |
+                    ((data[j + 3]! & 0xff) << 24))
             x *= c1
             x = rotLefti32(x, 15)
             x *= c2

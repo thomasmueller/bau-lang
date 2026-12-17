@@ -473,7 +473,7 @@ fun At.runExpr(expr Expr) Value
                 put(map, name, o)
                 index : int(runExpr(arrayIndex).get(0))
                 if index >= 0
-                    while o.len() <= index
+                    loop o.len() <= index
                         o.add(0.0)
                     o.set(index, v.get(0))
             else

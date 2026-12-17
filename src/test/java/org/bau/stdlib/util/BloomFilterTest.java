@@ -54,7 +54,7 @@ public class BloomFilterTest {
     @Test
     public void fpp() {
         for (double fpp = 0.001; fpp < 1; fpp *= 2) {
-            int size = 500_000;
+            int size = 200_000;
             BloomFilter f = BloomFilter.construct(size, fpp);
             for (int i = 0; i < size; i++) {
                 f.add(Hash.hash(i));

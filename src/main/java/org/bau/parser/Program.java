@@ -888,8 +888,8 @@ public class Program {
         for (Statement s : mainList) {
             buff2.append(Statement.indent(s.toC()));
         }
-        if (!context.delareList.isEmpty()) {
-            for (String s : context.delareList) {
+        if (!context.declareList.isEmpty()) {
+            for (String s : context.declareList) {
                 buff.append(Statement.indent(s + "\n"));
             }
         }

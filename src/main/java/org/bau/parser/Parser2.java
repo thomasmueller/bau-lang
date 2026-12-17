@@ -102,18 +102,39 @@ public class Parser2 {
     }
 
     private Program parseProgram() {
+        Comment previousComment = null;
         while (true) {
             try {
-                while (matchOp("\n")) {
+                if (lastComment != null) {
                     Comment comment = readLastComment();
+                    matchOp("\n");
                     if (comment != null && !comment.format(0).trim().isEmpty()) {
-                        getSourceFile().addSection(lastPos - 2, comment);
+                        if (previousComment != null) {
+                            getSourceFile().addSection(lastPos - 2, previousComment);
+                            previousComment = null;
+                        }
+                        previousComment = comment;
                     }
-                }
-                if (type == TokenType.END) {
+                } else if (matchOp("\n")) {
+                    if (previousComment != null) {
+                        getSourceFile().addSection(lastPos - 2, previousComment);
+                        previousComment = null;
+                    }
+                    getSourceFile().addSection(lastPos - 1, new EmptyLine());
+//                }
+//                while (matchOp("\n")) {
+//                    Comment comment = readLastComment();
+//                    } else {
+//                        // newline (not a comment)
+//                        if (previousComment != null) {
+//                            getSourceFile().addSection(lastPos - 2, previousComment);
+//                        }
+//                        previousComment = null;
+//                    }
+//                }
+                } else if (type == TokenType.END) {
                     break;
-                }
-                if (!parseImport()) {
+                } else if (!parseImport()) {
                     break;
                 }
             } catch (IllegalStateException e) {
@@ -129,21 +150,41 @@ public class Parser2 {
             try {
                 while (true) {
                     if (lastComment != null) {
-                        if (isGlobalScope) {
-                            topLevel.add(readLastComment());
-                            matchOp("\n");
-                        } else {
-                            // keep together with next section
-                            if (!matchOp("\n")) {
-                                break;
+                        // comment
+                        Comment comment = readLastComment();
+                        matchOp("\n");
+                        if (comment != null && !comment.format(0).trim().isEmpty()) {
+                            if (isGlobalScope) {
+                                if (previousComment != null) {
+                                    topLevel.add(previousComment);
+                                    previousComment = null;
+                                }
+                            } else {
+                                if (previousComment != null) {
+                                    getSourceFile().addSection(lastPos - 2, previousComment);
+                                    previousComment = null;
+                                }
                             }
+                            previousComment = comment;
+                        } else {
+                            break;
                         }
                     } else if (matchOp("\n")) {
+                        // empty line
                         if (isGlobalScope) {
+                            if (previousComment != null) {
+                                topLevel.add(previousComment);
+                                previousComment = null;
+                            }
                             EmptyLine empty = new EmptyLine();
                             topLevel.add(empty);
                         } else {
-                            getSourceFile().addSection(lastPos - 2, new EmptyLine());
+                            if (previousComment != null) {
+                                getSourceFile().addSection(lastPos - 2, previousComment);
+                                previousComment = null;
+                            }
+                            getSourceFile().addSection(lastPos - 1, new EmptyLine());
+
                         }
                     } else {
                         break;
@@ -152,6 +193,8 @@ public class Parser2 {
                 if (type == TokenType.END) {
                     break;
                 }
+                lastComment = previousComment;
+                previousComment = null;
                 if (parseFunctionDefinition()) {
                     // ok
                 } else if (parseTypeDefinition()) {
@@ -181,6 +224,15 @@ public class Parser2 {
                 } else {
                     throw e;
                 }
+            }
+        }
+        if (previousComment != null) {
+            if (isGlobalScope) {
+                topLevel.add(previousComment);
+                previousComment = null;
+            } else {
+                getSourceFile().addSection(lastPos - 2, previousComment);
+                previousComment = null;
             }
         }
         FunctionDefinition def = new FunctionDefinition(new FullName(module, "_topLevel"), pos);
@@ -315,7 +367,7 @@ public class Parser2 {
         }
         type.addFields(fields);
         if (!parameters.isEmpty()) {
-            type.parameters = parameters;
+            type.parameters.addAll(parameters);
         }
         type.traitNames.addAll(traitNames);
         if (getSourceFile().getType(type.getFullName())!= null) {
@@ -323,7 +375,7 @@ public class Parser2 {
         }
         getSourceFile().addType(type);
         getSourceFile().addSection(startParse, type);
-        type.addComment(comment.getText());
+        type.setComment(comment);
         return true;
     }
 
@@ -356,7 +408,7 @@ public class Parser2 {
             if (!matchOp("\n")) {
                 FullName fn = new FullName(module, readIdentifier());
                 FunctionDefinition def = new FunctionDefinition(fn, lastPos);
-                def.addComment(readLastComment().getText());
+                def.addCommentText(readLastComment().getText());
                 def.callType = type;
                 matchOp("(");
                 Variable var = new Variable("this", type);
@@ -378,7 +430,7 @@ public class Parser2 {
             syntaxError("Duplicate type '" + type.getFullName().getFullName() + "'");
         }
         getSourceFile().addType(type);
-        type.addComment(comment.getText());
+        type.setComment(comment);
         getSourceFile().addSection(startParse, type);
         return true;
     }
@@ -422,7 +474,7 @@ public class Parser2 {
             syntaxError("Duplicate type '" + type.getFullName().getFullName() + "'");
         }
         getSourceFile().addType(type);
-        type.addComment(comment.getText());
+        type.setComment(comment);
         getSourceFile().addSection(startParse, type);
         return true;
     }
@@ -437,7 +489,6 @@ public class Parser2 {
             type = type.arrayType();
         }
         if (matchOp("(")) {
-            type.parameters = new ArrayList<>();
             while(true) {
                 String p = readIdentifier();
                 type.parameters.add(p);
@@ -551,7 +602,7 @@ public class Parser2 {
             syntaxError("Duplicate function '" + def.toHeaderString() + "'");
         }
         getSourceFile().addFunctionDefinition(id, def);
-        def.addComment(comment.getText());
+        def.setComment(comment);
         getSourceFile().addSection(startParse, def);
         return true;
     }
@@ -700,7 +751,6 @@ public class Parser2 {
         }
         DataType t = DataType.newUndefined(new FullName(moduleName, name));
         if (matchOp("(")) {
-            t.parameterTypes = new ArrayList<>();
             while(true) {
                 DataType t2 = readType(true, true);
                 t.parameterTypes.add(t2);
@@ -946,14 +996,7 @@ public class Parser2 {
                 String identifier = identifierList.get(0);
                 Assignment s = new Assignment();
                 s.initial = true;
-                Expression expr;
-                if (targetType.isNumber()) {
-                    expr = new NumberValue("0", Value.ValueInt.ZERO, targetType, false);
-                } else {
-                    targetType = targetType.orNull();
-                    expr = new NullValue(targetType);
-                }
-                s.value = expr;
+                s.explicitType = targetType;
                 boolean global = isGlobalScope;
                 Variable v = new Variable(module, identifier, global, targetType);
                 s.leftValue = v;

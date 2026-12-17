@@ -32,8 +32,8 @@ fun main()
         compress()
     else
         if input[0] <> ord('s') or
-            input[1] <> ord('R') or
-            input[2] <> 2
+                input[1] <> ord('R') or
+                input[2] <> 2
             println('Not an SR3 file')
             return
         di1 = input[3]
@@ -218,7 +218,6 @@ fun decompress()
         global.output[outPos] = c1
         outPos += 1
         h = (h * (5 << di1) + c1 + 1) & 0xffffff
-
 
 fun buildDT() const int[]
     result : int[128]

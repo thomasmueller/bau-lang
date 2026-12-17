@@ -8,14 +8,14 @@ public class ProgramContext {
     public int nextSkipLabel;
     public int nextCatchLabel;
     public DataType needToCatch;
-    public LinkedHashSet<String> delareList = new LinkedHashSet<>();
+    public LinkedHashSet<String> declareList = new LinkedHashSet<>();
 
     void nextFunction() {
         nextExceptionVariableId = 0;
         nextSkipLabel = 0;
         nextCatchLabel = 0;
         needToCatch = null;
-        delareList.clear();
+        declareList.clear();
     }
 
 }

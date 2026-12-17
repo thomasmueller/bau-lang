@@ -5,6 +5,35 @@ package org.bau;
 Name: Lei, Kuona, Mya, Pha, Tau (Anouk), Atlas, Soma (Anouk2), Twelve, Ro
 https://github.com/NicoNex/tau
 
+Dynamically Typed (Python, Javascript)
+Gradually typed (Julia, Mojo, Dart, Haxe)
+Statically Typed (C, Java)
+Statically Typed with type inferrence (C, Java)
+
+ideas for weak references:
+https://langdev.stackexchange.com/questions/1351/approaches-for-implementing-weak-references/4091#4091
+
+all values are 64 bit
+
+4 bits tag are used for the tag.
+
+- 0: null
+- 1: boolean (value 0 = false, 1 = true)
+- 2: 32-bit integer
+- 3: 60-bit unsigned integer
+- 4: 32-bit floating point
+- 5: short string (4 bit length; up to 7 bytes)
+
+for pointers, the remaining 60 bit contain the pointer
+- 8: long string (array of bytes)
+- 9: array of bytes
+- 10: array of 32-bit ints
+- 11: array of 64-bit ints
+- 12: array of 32-bit floats
+- 13: array of 64-bit floats
+- 14: array of objects
+- 15: object
+
 https://sneklang.org/doc/snek.html
 
 maybe support braces, and compact closing-brace (still no semicolons)

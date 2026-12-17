@@ -22,7 +22,7 @@ fun List(T).get(x int) T?
 fun macro List(T).filter(condition(T) int) List(T)
     result : newList(T)
     i := 0
-    while i < this.size
+    loop i < this.size
         it : this.get(i)
         if condition
             result.add(it)
@@ -32,7 +32,7 @@ fun macro List(T).filter(condition(T) int) List(T)
 fun macro List(T).map(value T) List(T)
     result : newList(T)
     i := 0
-    while i < this.size
+    loop i < this.size
         it : this.get(i)
         result.add(value)
         i += 1
@@ -53,7 +53,7 @@ fun intRange(start int, end int) int[]
 fun macro int[].mapInt(value int) int[]
     result : int[this.len]
     i := 0
-    while i < this.len
+    loop i < this.len
         it : this[i]
         result[i] = value
         i += 1
@@ -63,7 +63,7 @@ fun macro int[].filterInt(condition int) int[]
     temp : int[this.len]
     j := 0
     i := 0
-    while i < this.len
+    loop i < this.len
         it : this[i]
         if condition
             temp[j] = it
@@ -71,7 +71,7 @@ fun macro int[].filterInt(condition int) int[]
         i += 1
     result : int[j]
     i = 0
-    while i < j
+    loop i < j
         result[i] = temp[i]
         i += 1
     return result

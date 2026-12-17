@@ -215,8 +215,8 @@ public class Call implements Statement, Expression, LeftValue {
         if (statement && def.exceptionType != null) {
             String s = def.getExceptionStruct();
             exceptionVar = "_x" + context.nextExceptionVariableId++;
-            context.delareList.add(def.exceptionType.nameC() + " _lastException;");
-            context.delareList.add(s + " " + exceptionVar + ";");
+            context.declareList.add(def.exceptionType.nameC() + " _lastException;");
+            context.declareList.add(s + " " + exceptionVar + ";");
             catchLabel = "catch" + context.nextCatchLabel;
             context.needToCatch = def.exceptionType;
         }

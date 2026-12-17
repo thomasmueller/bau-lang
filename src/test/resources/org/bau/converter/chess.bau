@@ -374,8 +374,8 @@ fun move(source int, target int) int
                 board[target + 1] = board[target - 2]
                 board[target - 2] = 0
     return (old << 40) | (oldPawnMoved << 32) |
-        (captured << 24) | (source << 16) |
-        (target << 8) | oldCastlingFlags
+            (captured << 24) | (source << 16) |
+            (target << 8) | oldCastlingFlags
 
 fun undo(move int)
     turn -= 1

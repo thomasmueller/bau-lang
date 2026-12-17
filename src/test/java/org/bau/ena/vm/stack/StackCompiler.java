@@ -20,6 +20,7 @@ public final class StackCompiler {
     private int currentNextLocal = 0;
     private final Deque<List<Integer>> breakStack = new ArrayDeque<>();
     private final java.util.Set<String> typeNames = new java.util.HashSet<>();
+    private Map<Expr, EnaType> exprTypes = java.util.Collections.emptyMap();
     private Map<Stmt, EnaType> stmtTypes = java.util.Collections.emptyMap();
     private int loopDepth = 0; // track loop nesting for 'exit'
     private Map<String, java.util.List<EnaType>> funcParamTypes = new java.util.HashMap<>();
@@ -55,6 +56,7 @@ public final class StackCompiler {
         // No synthetic builtins; format/println are lowered inline at call-sites
         // Pass 2: run lightweight type inference to annotate expressions
         TypeChecker.Result tr = new TypeChecker().infer(program);
+        this.exprTypes = tr.exprTypes();
         this.stmtTypes = tr.stmtTypes();
         buildFuncParamTypes(program);
         // Pass 3: emit functions now that all names are known
@@ -226,7 +228,7 @@ public final class StackCompiler {
                 validateFieldsInExpr(m.target());
                 return;
             }
-            EnaType tt = m.target().type();
+            EnaType tt = exprType(m.target());
             if (!(tt instanceof EnaType.Struct st))
                 throw new RuntimeException("field access on non-struct type");
             int tid = bc.types.indexOf(st.name());
@@ -307,19 +309,19 @@ public final class StackCompiler {
 
     private void validateTypesAndVarsInExpr(Expr e) {
         if (e instanceof Expr.Variable v) {
-            if (v.type() instanceof EnaType.Unknown)
+            if (exprType(v) instanceof EnaType.Unknown)
                 throw new RuntimeException("undefined variable: " + v.name());
             return;
         }
         if (e instanceof Expr.Unary u) {
-            if (!(u.expr().type() instanceof EnaType.Int || u.expr().type() instanceof EnaType.Real))
+            if (!(exprType(u.expr()) instanceof EnaType.Int || exprType(u.expr()) instanceof EnaType.Real))
                 throw new RuntimeException("type error: unary '-' on non-number");
             validateTypesAndVarsInExpr(u.expr());
             return;
         }
         if (e instanceof Expr.Binary b) {
-            EnaType lt = b.left().type();
-            EnaType rt = b.right().type();
+            EnaType lt = exprType(b.left());
+            EnaType rt = exprType(b.right());
             String op = b.op();
             boolean lNum = lt instanceof EnaType.Int || lt instanceof EnaType.Real;
             boolean rNum = rt instanceof EnaType.Int || rt instanceof EnaType.Real;
@@ -386,10 +388,10 @@ public final class StackCompiler {
         }
         if (e instanceof Expr.Index ix) {
             boolean isTypeArrayCtor = (ix.target() instanceof Expr.Variable v) && typeNames.contains(v.name());
-            if (!isTypeArrayCtor && !(ix.target().type() instanceof EnaType.Array)) {
+            if (!isTypeArrayCtor && !(exprType(ix.target()) instanceof EnaType.Array)) {
                 // be permissive to support TypeName[len]
             }
-            if (!isTypeArrayCtor && !(ix.index().type() instanceof EnaType.Int))
+            if (!isTypeArrayCtor && !(exprType(ix.index()) instanceof EnaType.Int))
                 throw new RuntimeException("type error: array index must be int");
             validateTypesAndVarsInExpr(ix.target());
             validateTypesAndVarsInExpr(ix.index());
@@ -397,7 +399,7 @@ public final class StackCompiler {
         }
         if (e instanceof Expr.Member m) {
             if ("len".equals(m.name())) {
-                EnaType tt = m.target().type();
+                EnaType tt = exprType(m.target());
                 if (!(tt instanceof EnaType.Array || tt instanceof EnaType.Text))
                     throw new RuntimeException("type error: len on non-array/text");
                 validateTypesAndVarsInExpr(m.target());
@@ -424,11 +426,15 @@ public final class StackCompiler {
             return;
         }
         if (e instanceof Expr.NewArray na) {
-            if (!(na.length().type() instanceof EnaType.Int || na.length().type() instanceof EnaType.Real))
+            if (!(exprType(na.length()) instanceof EnaType.Int || exprType(na.length()) instanceof EnaType.Real))
                 throw new RuntimeException("type error: array length must be number");
             validateTypesAndVarsInExpr(na.length());
             return;
         }
+    }
+
+    private EnaType exprType(Expr e) {
+        return exprTypes.getOrDefault(e, EnaType.UNKNOWN);
     }
 
     private void validateReturnsInBlock(Stmt.Block b, EnaType expected, String fname) {
@@ -722,7 +728,7 @@ public final class StackCompiler {
                 if (varargs) {
                     int fixed = params.size() - 1;
                     // If caller provided exactly one array for the vararg slot, just push it
-                    if (c.args().length == params.size() && (c.args()[fixed].type() instanceof EnaType.Array)) {
+                    if (c.args().length == params.size() && (exprType(c.args()[fixed]) instanceof EnaType.Array)) {
                         for (int i = 0; i < fixed; i++)
                             compileExpr(code, c.args()[i]);
                         compileExpr(code, c.args()[fixed]);
@@ -793,7 +799,7 @@ public final class StackCompiler {
         if (e instanceof Expr.Binary b) {
             // Disallow array concatenation with +
             if ("+".equals(b.op())
-                    && (b.left().type() instanceof EnaType.Array || b.right().type() instanceof EnaType.Array)) {
+                    && (exprType(b.left()) instanceof EnaType.Array || exprType(b.right()) instanceof EnaType.Array)) {
                 throw new RuntimeException("array concatenation is not supported");
             }
             compileExpr(code, b.left());
@@ -837,14 +843,14 @@ public final class StackCompiler {
                 break;
             case "=": {
                 // Allow struct = 0 only; otherwise regular equals
-                if (b.left().type() instanceof EnaType.Struct && b.right() instanceof Expr.Literal lit
+                if (exprType(b.left()) instanceof EnaType.Struct && b.right() instanceof Expr.Literal lit
                         && (lit.value() instanceof Long) && ((Long) lit.value()) == 0L) {
                     // Compare to zero: emit equality by converting struct truthiness to int then
                     // compare to 0
                     // Reuse existing CMPEQ as both sides are already on stack; semantic is handled
                     // in VM equals
                     code.add(new StackBytecode.Insn(StackBytecode.Op.CMPEQ));
-                } else if (b.right().type() instanceof EnaType.Struct && b.left() instanceof Expr.Literal lit2
+                } else if (exprType(b.right()) instanceof EnaType.Struct && b.left() instanceof Expr.Literal lit2
                         && (lit2.value() instanceof Long) && ((Long) lit2.value()) == 0L) {
                     code.add(new StackBytecode.Insn(StackBytecode.Op.CMPEQ));
                 } else {
@@ -853,10 +859,10 @@ public final class StackCompiler {
                 break;
             }
             case "<>": {
-                if (b.left().type() instanceof EnaType.Struct && b.right() instanceof Expr.Literal lit
+                if (exprType(b.left()) instanceof EnaType.Struct && b.right() instanceof Expr.Literal lit
                         && (lit.value() instanceof Long) && ((Long) lit.value()) == 0L) {
                     code.add(new StackBytecode.Insn(StackBytecode.Op.CMPNE));
-                } else if (b.right().type() instanceof EnaType.Struct && b.left() instanceof Expr.Literal lit2
+                } else if (exprType(b.right()) instanceof EnaType.Struct && b.left() instanceof Expr.Literal lit2
                         && (lit2.value() instanceof Long) && ((Long) lit2.value()) == 0L) {
                     code.add(new StackBytecode.Insn(StackBytecode.Op.CMPNE));
                 } else {

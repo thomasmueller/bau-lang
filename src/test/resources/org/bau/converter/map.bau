@@ -24,7 +24,7 @@ fun HashMap(K, V).put(key K, value V)
         keys = kn
         values = vn
         hashes = hn
-        for i:= until(ok.len)
+        for i := until(ok.len)
             if oh[i] <> 0
                 this.put(ok[i], ov[i])
     hash : key.hashCode()
@@ -90,20 +90,19 @@ fun HashMap(K, V).remove(key K) int
         p2 = (p2 + 1) & (keys.len - 1)
     return 1
 
-# calculate the hash of a byte array
-# 4 bytes at a time if possible
+# calculate the hash of a byte array, 4 bytes at a time if possible
 fun hashCode(data i8[]) int
     if data.len <= 0
         return 0
     h := data.len << 32
-    i := 0..data.len
+    i := 0 .. data.len
     if data.len > 3
-        j := 0..data.len - 3
+        j := 0 .. data.len - 3
         loop 1
             x := (data[j]! & 0xff) |
-                ((data[j + 1]! & 0xff) << 8) |
-                ((data[j + 2]! & 0xff) << 16) |
-                ((data[j + 3]! & 0xff) << 24)
+                    ((data[j + 1]! & 0xff) << 8) |
+                    ((data[j + 2]! & 0xff) << 16) |
+                    ((data[j + 3]! & 0xff) << 24)
             h = (h + x) * 0x9e3779b185ebca87
             n : j + 4
             break n >= data.len - 3

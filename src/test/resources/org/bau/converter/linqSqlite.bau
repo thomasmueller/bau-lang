@@ -17,7 +17,7 @@ fun main()
         db.insert(newCustomer(1, 'Sarah'))
         db.insert(newCustomer(2, 'David'))
         list : db.from(Customer).where(it.id > 0).
-            orderBy(it.name).select()
+                orderBy(it.name).select()
         for i := until(list.size)
             u : list.get(i)
             break u == null

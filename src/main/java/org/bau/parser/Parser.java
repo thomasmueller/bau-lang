@@ -891,11 +891,12 @@ public class Parser {
             String s = parseBlock(defIndent);
             String header = text.substring(startParse, startCode).trim() + "\n";
             if (comment != null) {
+                // TODO does not work properly with embedded '##'
                 header = "##\n" + comment + "\n##\n" + header;
             }
             def.header = header;
             def.code = s;
-            def.addComment(comment);
+            def.addCommentText(comment);
             program.addFunction(def);
             functionContext = oldContext;
             currentFunctionDefinition = null;

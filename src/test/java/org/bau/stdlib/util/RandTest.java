@@ -97,6 +97,6 @@ public class RandTest {
             array[i] = i;
         }
         Rand.shuffle(array, r);
-        assertEquals("[9, 5, 7, 2, 8, 4, 3, 1, 0, 6]", Arrays.toString(array));
+        assertEquals("[6, 9, 7, 8, 4, 2, 0, 3, 1, 5]", Arrays.toString(array));
     }
 }

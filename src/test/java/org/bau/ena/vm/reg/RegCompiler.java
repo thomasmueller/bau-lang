@@ -290,7 +290,7 @@ public final class RegCompiler {
                 validateFieldsInExpr(m.target());
                 return;
             }
-            EnaType tt = m.target().type();
+            EnaType tt = exprType(m.target());
             if (!(tt instanceof EnaType.Struct st))
                 throw new RuntimeException("field access on non-struct type");
             int tid = bc.types.indexOf(st.name());
@@ -355,7 +355,7 @@ public final class RegCompiler {
                     globalTypes.put(gv.name(), new EnaType.Array(elem));
                 } else {
                     // Use inferred type of RHS for scalars/text/structs
-                    EnaType rhsType = a.value().type();
+                    EnaType rhsType = exprType(a.value());
                     if (!(rhsType instanceof EnaType.Unknown)) {
                         globalTypes.put(gv.name(), rhsType);
                     }
@@ -387,19 +387,19 @@ public final class RegCompiler {
 
     private void validateTypesAndVarsInExpr(Expr e) {
         if (e instanceof Expr.Variable v) {
-            if (v.type() instanceof EnaType.Unknown)
+            if (exprType(v) instanceof EnaType.Unknown)
                 throw new RuntimeException("undefined variable: " + v.name());
             return;
         }
         if (e instanceof Expr.Unary u) {
-            if (!(u.expr().type() instanceof EnaType.Int || u.expr().type() instanceof EnaType.Real))
+            if (!(exprType(u.expr()) instanceof EnaType.Int || exprType(u.expr()) instanceof EnaType.Real))
                 throw new RuntimeException("type error: unary '-' on non-number");
             validateTypesAndVarsInExpr(u.expr());
             return;
         }
         if (e instanceof Expr.Binary b) {
-            EnaType lt = b.left().type();
-            EnaType rt = b.right().type();
+            EnaType lt = exprType(b.left());
+            EnaType rt = exprType(b.right());
             String op = b.op();
             boolean lNum = lt instanceof EnaType.Int || lt instanceof EnaType.Real;
             boolean rNum = rt instanceof EnaType.Int || rt instanceof EnaType.Real;
@@ -464,11 +464,11 @@ public final class RegCompiler {
         }
         if (e instanceof Expr.Index ix) {
             boolean isTypeArrayCtor = (ix.target() instanceof Expr.Variable v) && typeNames.contains(v.name());
-            if (!isTypeArrayCtor && !(ix.target().type() instanceof EnaType.Array)) {
+            if (!isTypeArrayCtor && !(exprType(ix.target()) instanceof EnaType.Array)) {
                 // be permissive; special constructor array
             }
             if (!isTypeArrayCtor) {
-                boolean okIndex = ix.index().type() instanceof EnaType.Int;
+                boolean okIndex = exprType(ix.index()) instanceof EnaType.Int;
                 if (!okIndex && ix.index() instanceof Expr.Literal lit && lit.value() instanceof Long)
                     okIndex = true;
                 if (!okIndex)
@@ -480,7 +480,7 @@ public final class RegCompiler {
         }
         if (e instanceof Expr.Member m) {
             if ("len".equals(m.name())) {
-                EnaType tt = m.target().type();
+                EnaType tt = exprType(m.target());
                 if (m.target() instanceof Expr.Variable gv) {
                     EnaType gt = globalTypes.get(gv.name());
                     if (gt != null)
@@ -521,7 +521,7 @@ public final class RegCompiler {
             return;
         }
         if (e instanceof Expr.NewArray na) {
-            if (!(na.length().type() instanceof EnaType.Int || na.length().type() instanceof EnaType.Real))
+            if (!(exprType(na.length()) instanceof EnaType.Int || exprType(na.length()) instanceof EnaType.Real))
                 throw new RuntimeException("type error: array length must be number");
             validateTypesAndVarsInExpr(na.length());
             return;
@@ -858,7 +858,7 @@ public final class RegCompiler {
             List<Integer> endJumps = new java.util.ArrayList<>();
             for (int i = 0; i < iff.conds().length; i++) {
                 int cr = compileExpr(b, iff.conds()[i]);
-                if (!(iff.conds()[i].type() instanceof EnaType.Int))
+                if (!(exprType(iff.conds()[i]) instanceof EnaType.Int))
                     throw new RuntimeException("type error: if condition must be int");
                 int jmpToBlock = b.f.code.size();
                 b.emit(Insn.jmpif(cr, 0)); // target fix later
@@ -885,7 +885,7 @@ public final class RegCompiler {
             loopDepth++;
             int start = b.f.code.size();
             int cr = compileExpr(b, loop.cond());
-            if (!(loop.cond().type() instanceof EnaType.Int))
+            if (!(exprType(loop.cond()) instanceof EnaType.Int))
                 throw new RuntimeException("type error: loop condition must be int");
             int jmpToBody = b.f.code.size();
             b.emit(Insn.jmpif(cr, 0));
@@ -931,7 +931,7 @@ public final class RegCompiler {
         if (target instanceof Expr.Index ix) {
             int a = compileExpr(b, ix.target());
             int i = compileExpr(b, ix.index());
-            EnaType t = ix.target().type();
+            EnaType t = exprType(ix.target());
             if (t instanceof EnaType.Unknown && ix.target() instanceof Expr.Variable gv) {
                 EnaType gt = globalTypes.get(gv.name());
                 if (gt != null)
@@ -957,9 +957,9 @@ public final class RegCompiler {
         if (target instanceof Expr.Member m) {
             // resolve field index using struct type; support array element member via index
             // fallback
-            EnaType tt = m.target().type();
+            EnaType tt = exprType(m.target());
             if (!(tt instanceof EnaType.Struct) && m.target() instanceof Expr.Index ix) {
-                EnaType at = ix.target().type();
+                EnaType at = exprType(ix.target());
                 if (at instanceof EnaType.Array arr && arr.elem() instanceof EnaType.Struct)
                     tt = arr.elem();
             }
@@ -1011,7 +1011,7 @@ public final class RegCompiler {
                 // If this variable is a known global type, attach it for downstream type checks
                 EnaType gt = globalTypes.get(v.name());
                 if (gt != null) {
-                    v.setType(gt);
+                    exprTypes.put(v, gt);
                 }
                 return rd;
             }
@@ -1100,7 +1100,7 @@ public final class RegCompiler {
             // Resolve field index from the struct type
             EnaType tt = resolvedExprType(m.target());
             if (!(tt instanceof EnaType.Struct) && m.target() instanceof Expr.Index ix) {
-                EnaType at = ix.target().type();
+                EnaType at = exprType(ix.target());
                 if (at instanceof EnaType.Array arr && arr.elem() instanceof EnaType.Struct)
                     tt = arr.elem();
             }
@@ -1141,9 +1141,9 @@ public final class RegCompiler {
                         return out;
                     }
                     int acc = args.get(0);
-                    if (!(c.args()[0].type() instanceof EnaType.Text)) {
+                    if (!(exprType(c.args()[0]) instanceof EnaType.Text)) {
                         int t0 = b.alloc();
-                        if (c.args()[0].type() instanceof EnaType.Real)
+                        if (exprType(c.args()[0]) instanceof EnaType.Real)
                             b.emit(Insn.r2s(t0, acc));
                         else
                             b.emit(Insn.i2s(t0, acc));
@@ -1151,9 +1151,9 @@ public final class RegCompiler {
                     }
                     for (int i = 1; i < args.size(); i++) {
                         int cur = args.get(i);
-                        if (!(c.args()[i].type() instanceof EnaType.Text)) {
+                        if (!(exprType(c.args()[i]) instanceof EnaType.Text)) {
                             int ti = b.alloc();
-                            if (c.args()[i].type() instanceof EnaType.Real)
+                            if (exprType(c.args()[i]) instanceof EnaType.Real)
                                 b.emit(Insn.r2s(ti, cur));
                             else
                                 b.emit(Insn.i2s(ti, cur));
@@ -1180,9 +1180,9 @@ public final class RegCompiler {
                         return 0;
                     }
                     int acc = args.get(0);
-                    if (!(c.args()[0].type() instanceof EnaType.Text)) {
+                    if (!(exprType(c.args()[0]) instanceof EnaType.Text)) {
                         int t0 = b.alloc();
-                        if (c.args()[0].type() instanceof EnaType.Real)
+                        if (exprType(c.args()[0]) instanceof EnaType.Real)
                             b.emit(Insn.r2s(t0, acc));
                         else
                             b.emit(Insn.i2s(t0, acc));
@@ -1190,9 +1190,9 @@ public final class RegCompiler {
                     }
                     for (int i = 1; i < args.size(); i++) {
                         int cur = args.get(i);
-                        if (!(c.args()[i].type() instanceof EnaType.Text)) {
+                        if (!(exprType(c.args()[i]) instanceof EnaType.Text)) {
                             int ti = b.alloc();
-                            if (c.args()[i].type() instanceof EnaType.Real)
+                            if (exprType(c.args()[i]) instanceof EnaType.Real)
                                 b.emit(Insn.r2s(ti, cur));
                             else
                                 b.emit(Insn.i2s(ti, cur));
@@ -1215,9 +1215,9 @@ public final class RegCompiler {
                     if (args.size() != 1)
                         throw new RuntimeException("arity mismatch for puts: expected 1, got " + args.size());
                     int v = args.get(0);
-                    if (!(c.args()[0].type() instanceof EnaType.Text)) {
+                    if (!(exprType(c.args()[0]) instanceof EnaType.Text)) {
                         int t = b.alloc();
-                        if (c.args()[0].type() instanceof EnaType.Real)
+                        if (exprType(c.args()[0]) instanceof EnaType.Real)
                             b.emit(Insn.r2s(t, v));
                         else
                             b.emit(Insn.i2s(t, v));
@@ -1278,7 +1278,7 @@ public final class RegCompiler {
                     int fixed = params.size() - 1;
                     // Passthrough if caller provided exactly one array for the vararg slot
                     if (args.size() == params.size()) {
-                        if (c.args()[fixed].type() instanceof EnaType.Array) {
+                        if (exprType(c.args()[fixed]) instanceof EnaType.Array) {
                             for (int i = 0; i < args.size(); i++)
                                 b.emit(Insn.mov(i + 1, args.get(i)));
                             rd = b.alloc();
@@ -1354,7 +1354,7 @@ public final class RegCompiler {
         if (e instanceof Expr.Unary u) {
             int x = compileExpr(b, u.expr());
             int rd = b.alloc();
-            if (u.expr().type() instanceof EnaType.Real)
+            if (exprType(u.expr()) instanceof EnaType.Real)
                 b.emit(Insn.op3(Op.FNEG, rd, x, 0));
             else
                 b.emit(Insn.op3(Op.NEG, rd, x, 0));
@@ -1365,10 +1365,10 @@ public final class RegCompiler {
             int a = compileExpr(b, br.left());
             int c = compileExpr(b, br.right());
             int rd = b.alloc();
-            boolean forceReal = (br.left().type() instanceof EnaType.Real) || (br.right().type() instanceof EnaType.Real);
+            boolean forceReal = (exprType(br.left()) instanceof EnaType.Real) || (exprType(br.right()) instanceof EnaType.Real);
             if ("+".equals(br.op())) {
-                EnaType lt = br.left().type();
-                EnaType rt = br.right().type();
+                EnaType lt = exprType(br.left());
+                EnaType rt = exprType(br.right());
                 boolean isText = (lt instanceof EnaType.Text) || (rt instanceof EnaType.Text);
                 boolean isArray = (lt instanceof EnaType.Array) || (rt instanceof EnaType.Array);
                 boolean isInt = (lt instanceof EnaType.Int) && (rt instanceof EnaType.Int);
@@ -1396,14 +1396,16 @@ public final class RegCompiler {
                         b.emit(Insn.op3(Op.FADD, rd, a, cr));
                         b.free(cr);
                     }
+                } else {
+                    throw new RuntimeException("type error: '+' requires numbers");
                 }
             } else {
                 String op = br.op();
                 boolean isCmp = op.equals("=") || op.equals("<>") || op.equals("<") || op.equals("<=") || op.equals(">")
                         || op.equals(">=");
                 if (isCmp) {
-                    EnaType lt = br.left().type();
-                    EnaType rt = br.right().type();
+                    EnaType lt = exprType(br.left());
+                    EnaType rt = exprType(br.right());
                     boolean bothInt = (lt instanceof EnaType.Int) && (rt instanceof EnaType.Int);
                     boolean bothText = (lt instanceof EnaType.Text) && (rt instanceof EnaType.Text);
                     // Allow struct = 0 and struct <> 0 only; forbid other numeric comparisons with
@@ -1529,8 +1531,8 @@ public final class RegCompiler {
                         case "/" -> Op.FDIV;
                         default -> throw new RuntimeException("real op:" + op);
                         };
-                        EnaType lt2 = br.left().type();
-                        EnaType rt2 = br.right().type();
+                        EnaType lt2 = exprType(br.left());
+                        EnaType rt2 = exprType(br.right());
                         if (lt2 instanceof EnaType.Int && rt2 instanceof EnaType.Real) {
                             int ar = b.alloc();
                             b.emit(Insn.i2r(ar, a));
@@ -1548,7 +1550,7 @@ public final class RegCompiler {
                     } else {
                         // Integer path; ensure logical ops have int operands by enforcing type check
                         if ("and".equals(op) || "or".equals(op)) {
-                            if (!(br.left().type() instanceof EnaType.Int) || !(br.right().type() instanceof EnaType.Int))
+                            if (!(exprType(br.left()) instanceof EnaType.Int) || !(exprType(br.right()) instanceof EnaType.Int))
                                 throw new RuntimeException("type error: logical and/or require int operands");
                             b.emit(Insn.op3(opInt, rd, a, c));
                         } else {
@@ -1564,8 +1566,12 @@ public final class RegCompiler {
         throw new RuntimeException("Unsupported expression");
     }
 
+    private EnaType exprType(Expr e) {
+        return exprTypes.getOrDefault(e, EnaType.UNKNOWN);
+    }
+
     private EnaType resolvedExprType(Expr e) {
-        EnaType t = e.type();
+        EnaType t = exprType(e);
         if (!(t instanceof EnaType.Unknown))
             return t;
         if (e instanceof Expr.Variable v) {

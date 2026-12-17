@@ -73,8 +73,8 @@ public class DataType implements Section {
     Expression maxValue;
 
     // templates
-    public ArrayList<String> parameters;
-    public ArrayList<DataType> parameterTypes;
+    public ArrayList<String> parameters = new ArrayList<>();
+    public ArrayList<DataType> parameterTypes = new ArrayList<>();
     public String template;
 
     // function pointers
@@ -88,7 +88,7 @@ public class DataType implements Section {
     public HashSet<DataType> implementingTypes = new HashSet<>();
     private boolean resolveTypes;
 
-    private String comments;
+    private Comment comment;
 
     public static boolean isGenericTypeName(String token) {
         while (token.endsWith("[]")) {
@@ -194,6 +194,8 @@ public class DataType implements Section {
         if (!isArray() && memoryType != MemoryType.COPY && !isNullable) {
             nullableType = new DataType(fullName, sizeOf, false, null, true, memoryType);
             nullableType.fields = fields;
+            nullableType.parameters = parameters;
+            nullableType.parameterTypes = parameterTypes;
             nullableType.notNullType = this;
         } else {
             nullableType = null;
@@ -298,8 +300,8 @@ public class DataType implements Section {
 
     public String formatSource() {
         StringBuilder buff = new StringBuilder();
-        if (comments != null) {
-            buff.append(Comment.formatSource(comments));
+        if (comment != null) {
+            buff.append(comment.format(0));
         }
         if (traitDefinition != null) {
             buff.append("trait ");
@@ -382,7 +384,7 @@ public class DataType implements Section {
             return buff.toString();
         }
         buff.append(fullName.name);
-        if (parameters != null) {
+        if (!parameters.isEmpty()) {
             buff.append('(');
             int i = 0;
             for (String p : parameters) {
@@ -394,7 +396,7 @@ public class DataType implements Section {
             }
             buff.append(')');
         }
-        if (parameterTypes != null) {
+        if (!parameterTypes.isEmpty()) {
             buff.append('(');
             int i = 0;
             for (DataType p : parameterTypes) {
@@ -528,6 +530,8 @@ public class DataType implements Section {
                 borrowType = new DataType(fullName, sizeOf, false, null, false, MemoryType.BORROW);
                 borrowType.ownerType = this;
                 borrowType.fields = fields;
+                borrowType.parameters = parameters;
+                borrowType.parameterTypes = parameterTypes;
             }
             return borrowType;
         } else {
@@ -713,11 +717,8 @@ public class DataType implements Section {
         return this;
     }
 
-    public void addComment(String comment) {
-        if (comments != null) {
-            comment = comments + "\n" + comment;
-        }
-        comments = comment;
+    public void setComment(Comment comment) {
+        this.comment = comment;
     }
 
 }

@@ -4,7 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.Random;
@@ -13,6 +15,8 @@ import java.util.TreeMap;
 import org.junit.Test;
 
 public class SortedMapTest {
+
+    private static final boolean LOG = false;
 
     @Test
     public void simple() {
@@ -46,13 +50,16 @@ public class SortedMapTest {
     }
 
     private static void log(Object... args) {
+        if (!LOG) {
+            return;
+        }
         if ("size".equals(args[0])) {
             return;
         }
         if ("get ".equals(args[0])) {
             return;
         }
-        // System.out.println("    " + Arrays.toString(args));
+        System.out.println("    " + Arrays.toString(args));
     }
 
     @Test
@@ -70,6 +77,7 @@ public class SortedMapTest {
     @Test
     public void randomBTree() {
         BTree<Integer, Long> myMap = new BTree<>();
+        myMap.setMaxPageSize(2);
         randomOps(myMap);
     }
 
@@ -159,6 +167,19 @@ public class SortedMapTest {
                     }
                     map.remove(key);
                     break;
+                case 3:
+                    int k1 = key, k2 = key + 100;
+                    log("REMOVE MANY " + k1 + ".." + k2);
+                    for(int k = k1; k < k2; k++) {
+                        if (!map.containsKey(k)) {
+                            continue;
+                        }
+                        if (myMap.get(k) == null) {
+                            fail();
+                        }
+                        myMap.remove(key);
+                        map.remove(key);
+                    }
                 default:
                     Integer ke = map.higherKey(key);
                     Integer kg = myMap.higherKey(key);
@@ -207,31 +228,34 @@ public class SortedMapTest {
 
         // Profiler prof = new Profiler().startCollecting();
 
-        // time: 258 ms 317012287
+        // time: 269 ms 317012287
         // ConcurrentSkipListMap<Integer, Long> map = new ConcurrentSkipListMap<>();
 
-        // time: 245 ms 317012287
+        // time: 273 ms 317012287
         // SkipList<Integer, Long> map = new SkipList<>();
 
-        // time: 227 ms 317012287
+        // time: 226 ms 317012287, 208 lines
         // SkipList2<Integer, Long> map = new SkipList2<>();
 
-        // time: 240 ms 317012287
+        // time: 239 ms 317012287, 263 lines
         // SkipList3<Integer, Long> map = new SkipList3<>();
 
-        // time: 151 ms 317012287
+        // time: 167 ms 317012287
         // TreeMap<Integer, Long> map = new TreeMap<>();
 
-        // time: 157 ms 317012287
+        // time: 171 ms 317012287, 302 lines
         // AVLTree<Integer, Long> map = new AVLTree<>();
 
-        // time: 167 ms 317012287
+        // time: 188 ms 317012287, 229 lines
         // ScapegoatTree<Integer, Long> map = new ScapegoatTree<>();
 
-        // time: 195 ms 317012287
-        Treap<Integer, Long> map = new Treap<>();
+        // time: 218 ms 317012287, 156 lines
+        // Treap<Integer, Long> map = new Treap<>();
 
-        // time: 335 ms 317012287
+        // time: 274 ms 317012287, 400 lines
+        BTree<Integer, Long> map = new BTree<>();
+
+        // time: 373 ms 317012287, 168 lines
         // SplayTree<Integer, Long> map = new SplayTree<>();
 
         for (int i = 0; i < 1_000_000; i++) {

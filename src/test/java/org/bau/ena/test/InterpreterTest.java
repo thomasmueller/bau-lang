@@ -413,6 +413,20 @@ public class InterpreterTest {
     }
 
     @Test
+    public void testTopLevelExpressionsAndControlFlow() {
+        String src = """
+            a: real[1]
+            a[0]: 1.5 + 2.0
+            i: 0
+            loop i < a.len
+                if a[i] > 3.0
+                    println(-a[i])
+                i +: 1
+            """;
+        assertAllBackends(src, "-3.5\n");
+    }
+
+    @Test
     public void testArrayAccessSetGetAllTypes() {
         String src = """
             fun main()

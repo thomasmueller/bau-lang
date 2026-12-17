@@ -1,23 +1,7 @@
 package org.bau.ena.ast;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
-
-import org.bau.ena.types.EnaType;
-
 public sealed interface Expr extends Node permits Expr.Literal, Expr.Variable, Expr.Binary, Expr.Unary, Expr.Call,
         Expr.Member, Expr.Index, Expr.NewArray, Expr.Paren {
-    Map<Expr, EnaType> __TYPES = Collections.synchronizedMap(new WeakHashMap<>());
-
-    default EnaType type() {
-        return __TYPES.get(this);
-    }
-
-    default void setType(EnaType t) {
-        __TYPES.put(this, t);
-    }
-
     public record Literal(Object value, int line, int column) implements Expr {
     }
 

@@ -336,9 +336,12 @@ fun main()
             else
                 offsetX += 1
 
-cursorY := 2; cursorX := 1
-offsetY := 0; offsetX := 0
-foundX := 0 ; foundY := 0
+cursorY := 2
+cursorX := 1
+offsetY := 0
+offsetX := 0
+foundX := 0
+foundY := 0
 findText := string()
 mode := editMode.normal
 currentWindowSize := getWindowSize()

@@ -63,12 +63,6 @@ public interface Statement {
             return s;
         }
         boolean nl = s.endsWith("\n");
-
-        if (s.indexOf("#includ") >= 0) {
-            int tes;
-            System.out.println("??");
-        }
-
         String[] lines = s.split("\n");
         StringBuilder buff = new StringBuilder();
         boolean blockComment = false;
@@ -78,10 +72,7 @@ public interface Statement {
                 buff.append("\n");
             }
             String l = lines[i];
-
-            int todoMatchingBlockComments;
             // we have to match the number of opening # with the number of closing #
-
             if (inStringLiteral) {
                 // regular line
                 buff.append("    ");
@@ -115,15 +106,7 @@ public interface Statement {
         if (nl) {
             buff.append("\n");
         }
-        int todo;
         return buff.toString();
-        /*
-        s = s.replace("\n", "\n    ");
-        if (nl) {
-            s += "\n";
-        }
-        return "    " + s;
-        */
     }
 
     Statement replace(Variable old, Expression with);

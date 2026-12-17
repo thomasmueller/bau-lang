@@ -498,6 +498,7 @@ public class Solver {
         return r;
     }
 
+    // the operator if the arguments are swapped
     public static String reverse(String type) {
         switch (type) {
         case "==":

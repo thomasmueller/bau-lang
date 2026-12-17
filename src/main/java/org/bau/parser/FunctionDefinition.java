@@ -45,7 +45,8 @@ public class FunctionDefinition implements Section {
     public boolean isConstructor;
     public boolean isFunctionPointer;
     int traitFunctionId;
-    private String comments;
+    private Comment comment;
+    private String commentText;
     public boolean topLevel;
 
     public FunctionDefinition(FullName fullName, int posOffset) {
@@ -274,8 +275,8 @@ public class FunctionDefinition implements Section {
         for (Statement s : list) {
             buff2.append(Statement.indent(s.toC()));
         }
-        if (!context.delareList.isEmpty()) {
-            for (String s : context.delareList) {
+        if (!context.declareList.isEmpty()) {
+            for (String s : context.declareList) {
                 buff.append(Statement.indent(s + "\n"));
             }
         }
@@ -313,7 +314,7 @@ public class FunctionDefinition implements Section {
     }
 
     public String getCommentText() {
-        return comments;
+        return commentText;
     }
 
     public String toHeaderNameParamsString() {
@@ -360,8 +361,11 @@ public class FunctionDefinition implements Section {
             return header;
         }
         StringBuilder buff = new StringBuilder();
-        if (comments != null) {
-            buff.append(Comment.formatSource(comments));
+        if (commentText != null) {
+            buff.append(Comment.formatSource(commentText));
+        }
+        if (comment != null) {
+            buff.append(comment.format(0));
         }
         buff.append("fun ");
         if (macro) {
@@ -542,14 +546,19 @@ public class FunctionDefinition implements Section {
         }
     }
 
-    public void addComment(String comment) {
+    public void addCommentText(String comment) {
         if (comment == null || comment.isEmpty()) {
             return;
         }
-        if (comments != null) {
-            comment = comments + "\n" + comment;
+        if (this.commentText != null) {
+            commentText = commentText + "\n" + comment;
+        } else {
+            commentText = comment;
         }
-        comments = comment;
+    }
+
+    public void setComment(Comment comment) {
+        this.comment = comment;
     }
 
 }

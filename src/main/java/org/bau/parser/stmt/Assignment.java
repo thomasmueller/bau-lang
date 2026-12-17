@@ -172,8 +172,8 @@ public class Assignment implements Statement {
                 context.needToCatch = c.def.exceptionType;
                 String s = c.def.getExceptionStruct();
                 exceptionVar = "_x" + context.nextExceptionVariableId++;
-                context.delareList.add(c.def.exceptionType.nameC() + " _lastException;");
-                context.delareList.add(s + " " + exceptionVar + ";");
+                context.declareList.add(c.def.exceptionType.nameC() + " _lastException;");
+                context.declareList.add(s + " " + exceptionVar + ";");
                 catchLabel = "catch" + context.nextCatchLabel;
             }
         }
@@ -246,7 +246,9 @@ public class Assignment implements Statement {
             buff.append(' ');
             buff.append(explicitType.format());
         }
-        if (isConstant) {
+        if (value == null) {
+            // declaration only
+        } else if (isConstant) {
             buff.append(" : ");
         } else if (initial) {
             buff.append(" := ");

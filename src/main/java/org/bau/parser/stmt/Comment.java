@@ -104,7 +104,7 @@ public class Comment implements Statement, Section {
     }
 
     public static String formatSource(String comments) {
-        return comments;
+        return comments.trim() + "\n";
     }
 
     @Override

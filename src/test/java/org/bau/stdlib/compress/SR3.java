@@ -101,12 +101,6 @@ public class SR3 {
         writeBit(cxt + (b >> 1), b & 1);
     }
 
-    void initRead() throws IOException {
-        for (int i = 0; i < 4; i++) {
-            x = ((x << 8) + (in.read() & 0xff)) & 0xffffffffL;
-        }
-    }
-
     int readByte(int cxt) throws IOException {
         int hi = 1, lo = 1;
         hi += hi + readBit(cxt + hi);
@@ -193,7 +187,9 @@ public class SR3 {
     }
 
     void decompress() throws IOException {
-        initRead();
+        for (int i = 0; i < 4; i++) {
+            x = ((x << 8) + (in.read() & 0xff)) & 0xffffffffL;
+        }
         int c1 = 0; // previous byte
         int[] t4 = new int[0x1000000]; // context -> last 3 bytes + count
         while (true) {

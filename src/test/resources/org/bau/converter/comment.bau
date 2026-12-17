@@ -9,7 +9,7 @@ A list of entries
 ##
 type List(T)
     array T[]
-    size int      
+    size int
 
 ##
 Add an entry to the list

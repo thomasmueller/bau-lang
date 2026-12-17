@@ -326,6 +326,8 @@ public class SourceFile {
             if (last != null) {
                 if (last instanceof Import && section instanceof Import) {
                     // no empty line between imports
+                } else if (last instanceof Comment && section instanceof Comment) {
+                    // no empty lines between comments
                 } else if (!(last instanceof EmptyLine) && !(section instanceof EmptyLine)) {
                     buff.append("\n");
                 }

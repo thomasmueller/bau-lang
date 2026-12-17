@@ -31,8 +31,8 @@ public class Throw implements Statement {
     @Override
     public void optimize(ProgramContext context) {
         exceptionVar = "_x" + context.nextExceptionVariableId++;
-        context.delareList.add(context.function.exceptionType.nameC() + " _lastException;");
-        context.delareList.add(context.function.getExceptionStruct() + " " + exceptionVar + ";");
+        context.declareList.add(context.function.exceptionType.nameC() + " _lastException;");
+        context.declareList.add(context.function.getExceptionStruct() + " " + exceptionVar + ";");
         context.needToCatch = context.function.exceptionType;
         catchLabel = "catch" + context.nextCatchLabel;
         exceptionStruct = context.function.getExceptionStruct();
