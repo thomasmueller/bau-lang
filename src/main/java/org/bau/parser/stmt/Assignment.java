@@ -246,23 +246,23 @@ public class Assignment implements Statement {
             buff.append(' ');
             buff.append(explicitType.format());
         }
-        if (value == null) {
-            // declaration only
-        } else if (isConstant) {
-            buff.append(" : ");
-        } else if (initial) {
-            buff.append(" := ");
-        } else if (modify != null) {
-            buff.append(' ');
-            buff.append(modify);
-            buff.append("= ");
-        } else {
-            buff.append(" = ");
-        }
-        buff.append(value.format(indent));
-        if (upperBound != null) {
-            buff.append(" .. ");
-            buff.append(upperBound.format(indent));
+        if (value != null) {
+            if (isConstant) {
+                buff.append(" : ");
+            } else if (initial) {
+                buff.append(" := ");
+            } else if (modify != null) {
+                buff.append(' ');
+                buff.append(modify);
+                buff.append("= ");
+            } else {
+                buff.append(" = ");
+            }
+            buff.append(value.format(indent));
+            if (upperBound != null) {
+                buff.append(" .. ");
+                buff.append(upperBound.format(indent));
+            }
         }
         buff.append("\n");
         return buff.toString();

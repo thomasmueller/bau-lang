@@ -1393,7 +1393,7 @@ public class Program {
 
     public String formatModule(String module) {
         SourceFile f = modules.get(module);
-        return f.format();
+        return f.formatSource();
     }
 
     public SourceFile getSourceFile(String module) {

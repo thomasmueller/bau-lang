@@ -50,7 +50,7 @@ import org.bau.std.Std;
 
 public class Parser {
 
-    private static final boolean TEST_PARSER_2 = true;
+    private static final boolean TEST_PARSER_2 = false;
 
     enum TokenType {
         END,

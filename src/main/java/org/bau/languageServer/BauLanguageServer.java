@@ -8,9 +8,12 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.Map;
 
 import org.bau.parser.Parser;
+import org.bau.parser.Parser2;
 import org.bau.parser.Program;
+import org.bau.parser.SourceFile;
 import org.bau.stdlib.json.JsonBuilder;
 import org.bau.stdlib.json.JsonReader;
 
@@ -127,17 +130,18 @@ public class BauLanguageServer {
                 }
             }
             JsonBuilder b = new JsonBuilder();
-            b.object()
-                .key("id").encodedValue(id)
-                .key("jsonrpc").value("2.0")
-                .key("result").object()
-                    .key("capabilities").object()
-                        .key("completionProvider").object()
-                            .key("triggerCharacters").array()
-                                .value(".")
-                            .endArray()
-                        .endObject()
-                        .key("definitionProvider").value(true).
+            b.object().
+                key("id").encodedValue(id).
+                key("jsonrpc").value("2.0").
+                key("result").object().
+                    key("capabilities").object().
+                        key("completionProvider").object().
+                            key("triggerCharacters").array().
+                                value(".").
+                            endArray().
+                        endObject().
+                        key("definitionProvider").value(true).
+                        key("documentFormattingProvider").value(true).
                         // documentFormattingProvider
                         //   "semanticTokensProvider": {
                         //       "legend": {
@@ -369,12 +373,39 @@ public class BauLanguageServer {
             //       }
             //     ]
             //   }
+
+            JsonReader params = obj.get("params");
+            String formatted = null;
+            if (params != null) {
+                JsonReader textDocument = params.get("textDocument");
+                if (textDocument != null) {
+                    String uri = textDocument.getString("uri");
+                    if (uri != null && uri.endsWith(".bau")) {
+                        formatted = formatSource(uri);
+                    }
+                }
+            }
             JsonBuilder b = new JsonBuilder();
             b.object().
                 key("id").encodedValue(id).
                 key("jsonrpc").value("2.0").
-                key("result").array().endArray().
-            endObject();
+                key("result");
+            if (formatted != null) {
+                b.array().object().
+                    key("range").object().
+                        key("start").object().
+                            key("line").value(0).key("character").value(0).
+                        endObject().
+                        key("end").object().
+                            key("line").value(999999).key("character").value(0).
+                        endObject().
+                    endObject().
+                    key("newText").value(formatted).
+                endObject().endArray();
+            } else {
+                b.array().endArray();
+            }
+            b.endObject();
             byte[] result = BauLanguageServer.convert(b);
             System.out.write(result);
             logOut.write(result);
@@ -443,6 +474,20 @@ public class BauLanguageServer {
         return false;
     }
 
+    private String formatSource(String uri) {
+        Program program = getProgram(uri);
+        if (program == null) {
+            return null;
+        }
+        String module = uriToModule.get(uri);
+        String text = moduleSource.get(module);
+        SourceFile sf = program.getSourceFile(module);
+        Parser2 p2 = new Parser2(program, sf, "", text, 0);
+        Program prog2 = p2.parse();
+        String formatted = prog2.getSourceFile(module).formatSource();
+        return formatted;
+    }
+
     private String hover(String uri, long line, long character) {
         Program program = getProgram(uri);
         if (program == null) {
@@ -453,6 +498,7 @@ public class BauLanguageServer {
     }
 
     private void compile(String uri, String text) {
+        int test;
         // TODO module is no longer in the file
         int moduleStart = text.indexOf("module ");
         String module = "";
