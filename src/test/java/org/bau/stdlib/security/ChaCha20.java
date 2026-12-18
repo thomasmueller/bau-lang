@@ -1,5 +1,7 @@
 package org.bau.stdlib.security;
 
+// known issues: the counter will wrap after 256 GiB of generated output
+// known issue: this class is not thread-safe
 public class ChaCha20 {
 
     private int[] state = new int[16];
@@ -28,6 +30,7 @@ public class ChaCha20 {
         }
     }
 
+    // this method discards unused bytes in the buffer
     public byte[] encrypt(byte[] plain) {
         byte[] result = new byte[plain.length];
         byte[] target = new byte[64];

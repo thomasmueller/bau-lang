@@ -5,268 +5,131 @@ public class AVLTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
     private TreeNode<K, V> root;
     private int size;
 
-    private int compare(TreeNode<K, V> node, K key) {
-        return key.compareTo(node.key);
-    }
-
     @Override
     public V get(K key) {
-        TreeNode<K, V> n = findFirstNode(key);
-        if (n != null && compare(n, key) == 0) {
-            return n.value;
+        TreeNode<K, V> n = root;
+        while (n != null) {
+            int compare = key.compareTo(n.key);
+            if (compare == 0) {
+                return n.value;
+            }
+            n = child(n, compare < 0);
         }
         return null;
     }
 
     @Override
     public K higherKey(K key) {
-        if (root == null) {
-            return null;
-        }
-        if (key == null) {
-            TreeNode<K, V> n = root;
-            while (n.left != null) {
-                n = n.left;
-            }
-            return n.key;
-        }
-        TreeNode<K, V> n = root;
-        TreeNode<K, V> candidate = null;
+        TreeNode<K, V> n = root, candidate = null;
         while (n != null) {
-            int cmp = key.compareTo(n.key);
-            if (cmp < 0) {
+            if (key == null || key.compareTo(n.key) < 0) {
                 candidate = n;
                 n = n.left;
             } else {
                 n = n.right;
             }
         }
-        return candidate == null ? null : candidate.key;
+        if (candidate == null) {
+            return null;
+        }
+        return candidate.key;
     }
 
     @Override
     public void put(K key, V value) {
-        TreeNode<K, V> n = root, x = n;
-        boolean isLeft = true;
-        while (n != null) {
-            int compare = compare(n, key);
-            if (compare == 0) {
-                n.value = value;
-                return;
+        root = put(root, key, value, false);
+    }
+
+    @Override
+    public void remove(K key) {
+        root = put(root, key, null, true);
+    }
+
+    private TreeNode<K, V> put(TreeNode<K, V> n, K key, V value, boolean remove) {
+        if (n == null) {
+            if (remove) {
+                return null;
             }
-            isLeft = compare < 0;
-            x = n;
-            n = child(x, isLeft);
+            size++;
+            return new TreeNode<>(key, value);
         }
-        TreeNode<K, V> i = new TreeNode<>(key, value);
-        if (x == null) {
-            root = i;
+        int compare = key.compareTo(n.key);
+        int oldHeight = height(child(n, compare < 0));
+        if (compare < 0) {
+            n.left = put(n.left, key, value, remove);
+        } else if (compare > 0) {
+            n.right = put(n.right, key, value, remove);
+        } else if (!remove) {
+            n.value = value;
+            return n;
         } else {
-            set(x, isLeft, i);
-            balance(x, isLeft);
+            if (n.left == null || n.right == null) {
+                size--;
+                return child(n, n.left != null);
+            }
+            TreeNode<K, V> successor = n.right;
+            while (successor.left != null) {
+                successor = successor.left;
+            }
+            n.key = successor.key;
+            n.value = successor.value;
+            n.right = put(n.right, successor.key, null, true);
         }
-        size++;
+        if (height(child(n, compare < 0)) == oldHeight) {
+            return n;
+        }
+        return balance(n);
     }
 
     private TreeNode<K, V> child(TreeNode<K, V> x, boolean isLeft) {
         return isLeft ? x.left : x.right;
     }
 
-    private void replace(TreeNode<K, V> x, TreeNode<K, V> n) {
-        if (x == root) {
-            root = n;
-            if (n != null) {
-                n.parent = null;
-            }
-        } else {
-            set(x.parent, x.isFromLeft(), n);
+    private int height(TreeNode<K, V> n) {
+        if (n == null) {
+            return 0;
         }
+        return n.height;
     }
 
-    private void set(TreeNode<K, V> parent, boolean left, TreeNode<K, V> n) {
-        if (left) {
-            parent.left = n;
-        } else {
-            parent.right = n;
-        }
-        if (n != null) {
-            n.parent = parent;
-        }
+    private void updateHeight(TreeNode<K, V> n) {
+        n.height = 1 + Math.max(height(n.left), height(n.right));
     }
 
-    private TreeNode<K, V> findFirstNode(K key) {
-        TreeNode<K, V> x = root, result = x;
-        while (x != null) {
-            result = x;
-            int compare = -compare(x, key);
-            if (compare == 0) {
-                return x;
-            } else if (compare > 0) {
-                x = x.left;
-            } else {
-                x = x.right;
+    private TreeNode<K, V> balance(TreeNode<K, V> n) {
+        updateHeight(n);
+        int balance = height(n.left) - height(n.right);
+        if (balance > 1) {
+            if (height(n.left.left) < height(n.left.right)) {
+                n.left = rotateLeft(n.left);
             }
+            return rotateRight(n);
         }
-        return result;
+        if (balance < -1) {
+            if (height(n.right.right) < height(n.right.left)) {
+                n.right = rotateRight(n.right);
+            }
+            return rotateLeft(n);
+        }
+        return n;
     }
 
-    @Override
-    public void remove(K key) {
-        TreeNode<K, V> x = findFirstNode(key);
-        if (x == null || compare(x, key) != 0) {
-            return;
-        }
-        TreeNode<K, V> n;
-        if (x.left == null) {
-            n = x.right;
-        } else if (x.right == null) {
-            n = x.left;
-        } else {
-            TreeNode<K, V> d = x;
-            x = x.left;
-            for (TreeNode<K, V> temp = x; (temp = temp.right) != null;) {
-                x = temp;
-            }
-            // x will be replaced with n later
-            n = x.left;
-            // swap d and x
-            int b = x.balance;
-            x.balance = d.balance;
-            d.balance = b;
-            // set x.parent
-            TreeNode<K, V> xp = x.parent;
-            TreeNode<K, V> dp = d.parent;
-            if (d == root) {
-                root = x;
-            }
-            x.parent = dp;
-            if (dp != null) {
-                if (dp.right == d) {
-                    dp.right = x;
-                } else {
-                    dp.left = x;
-                }
-            }
-            // TODO index / tree: link d.r = x(p?).r directly
-            if (xp == d) {
-                d.parent = x;
-                if (d.left == x) {
-                    x.left = d;
-                    x.right = d.right;
-                } else {
-                    x.right = d;
-                    x.left = d.left;
-                }
-            } else {
-                d.parent = xp;
-                xp.right = d;
-                x.right = d.right;
-                x.left = d.left;
-            }
-            if (x.right == null) {
-                throw new IllegalStateException("corrupt");
-            }
-            x.right.parent = x;
-            x.left.parent = x;
-            // set d.left, d.right
-            d.left = n;
-            if (n != null) {
-                n.parent = d;
-            }
-            d.right = null;
-            x = d;
-        }
-        size--;
-        boolean isLeft = x.isFromLeft();
-        replace(x, n);
-        n = x.parent;
-        while (n != null) {
-            x = n;
-            int sign = isLeft ? 1 : -1;
-            switch (x.balance * sign) {
-            case -1:
-                x.balance = 0;
-                break;
-            case 0:
-                x.balance = sign;
-                return;
-            case 1:
-                TreeNode<K, V> r = child(x, !isLeft);
-                int b = r.balance;
-                if (b * sign >= 0) {
-                    replace(x, r);
-                    set(x, !isLeft, child(r, isLeft));
-                    set(r, isLeft, x);
-                    if (b == 0) {
-                        x.balance = sign;
-                        r.balance = -sign;
-                        return;
-                    }
-                    x.balance = 0;
-                    r.balance = 0;
-                    x = r;
-                } else {
-                    TreeNode<K, V> l = child(r, isLeft);
-                    replace(x, l);
-                    b = l.balance;
-                    set(r, isLeft, child(l, !isLeft));
-                    set(l, !isLeft, r);
-                    set(x, !isLeft, child(l, isLeft));
-                    set(l, isLeft, x);
-                    x.balance = (b == sign) ? -sign : 0;
-                    r.balance = (b == -sign) ? sign : 0;
-                    l.balance = 0;
-                    x = l;
-                }
-                break;
-            default:
-                throw new IllegalStateException("b: " + x.balance * sign);
-            }
-            isLeft = x.isFromLeft();
-            n = x.parent;
-        }
+    private TreeNode<K, V> rotateLeft(TreeNode<K, V> n) {
+        TreeNode<K, V> r = n.right;
+        n.right = r.left;
+        r.left = n;
+        updateHeight(n);
+        updateHeight(r);
+        return r;
     }
 
-    private void balance(TreeNode<K, V> x, boolean isLeft) {
-        while (true) {
-            int sign = isLeft ? 1 : -1;
-            switch (x.balance * sign) {
-            case 1:
-                x.balance = 0;
-                return;
-            case 0:
-                x.balance = -sign;
-                break;
-            case -1:
-                TreeNode<K, V> l = child(x, isLeft);
-                if (l.balance == -sign) {
-                    replace(x, l);
-                    set(x, isLeft, child(l, !isLeft));
-                    set(l, !isLeft, x);
-                    x.balance = 0;
-                    l.balance = 0;
-                } else {
-                    TreeNode<K, V> r = child(l, !isLeft);
-                    replace(x, r);
-                    set(l, !isLeft, child(r, isLeft));
-                    set(r, isLeft, l);
-                    set(x, isLeft, child(r, !isLeft));
-                    set(r, !isLeft, x);
-                    int rb = r.balance;
-                    x.balance = (rb == -sign) ? sign : 0;
-                    l.balance = (rb == sign) ? -sign : 0;
-                    r.balance = 0;
-                }
-                return;
-            default:
-                throw new IllegalStateException("b:" + x.balance * sign);
-            }
-            if (x == root) {
-                return;
-            }
-            isLeft = x.isFromLeft();
-            x = x.parent;
-        }
+    private TreeNode<K, V> rotateRight(TreeNode<K, V> n) {
+        TreeNode<K, V> l = n.left;
+        n.left = l.right;
+        l.right = n;
+        updateHeight(n);
+        updateHeight(l);
+        return l;
     }
 
     @Override
@@ -283,20 +146,14 @@ public class AVLTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
     static class TreeNode<K, V> {
         K key;
         V value;
-        int balance;
+        int height = 1;
         TreeNode<K, V> left;
         TreeNode<K, V> right;
-        TreeNode<K, V> parent;
 
         TreeNode(K key, V value) {
             this.key = key;
             this.value = value;
         }
-
-        boolean isFromLeft() {
-            return parent == null || parent.left == this;
-        }
-
     }
 
 }

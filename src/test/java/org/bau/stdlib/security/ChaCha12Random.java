@@ -3,6 +3,8 @@ package org.bau.stdlib.security;
 import java.security.SecureRandom;
 import java.util.Random;
 
+// known issue: the counter will wrap after 256 GiB of generated output
+// known issue: this class is not thread-safe
 public class ChaCha12Random {
 
     private final int[] buffer = new int[16];
@@ -15,6 +17,7 @@ public class ChaCha12Random {
         return new ChaCha12Random(new SecureRandom());
     }
 
+    // only use with a secure random source
     public ChaCha12Random(Random seed) {
         state[0] = 0x61707865;
         state[1] = 0x3320646e;

@@ -187,6 +187,8 @@ public class DateTime {
                     if (value >= 0) {
                         result.year = 2000 + value;
                         i++;
+                    } else {
+                        return null;
                     }
                 }
                 break;
@@ -195,6 +197,8 @@ public class DateTime {
                 if (value >= 0) {
                     result.month = value;
                     i++;
+                } else {
+                    return null;
                 }
                 break;
             case 'D':
@@ -202,6 +206,8 @@ public class DateTime {
                 if (value >= 0) {
                     result.day = value;
                     i++;
+                } else {
+                    return null;
                 }
                 break;
             case 'h':
@@ -209,6 +215,8 @@ public class DateTime {
                 if (value >= 0) {
                     result.hour = value;
                     i++;
+                } else {
+                    return null;
                 }
                 break;
             case 'm':
@@ -216,6 +224,8 @@ public class DateTime {
                 if (value >= 0) {
                     result.minute = value;
                     i++;
+                } else {
+                    return null;
                 }
                 break;
             case 's':
@@ -223,6 +233,8 @@ public class DateTime {
                 if (value >= 0) {
                     result.second = value;
                     i++;
+                } else {
+                    return null;
                 }
                 break;
             case 'f':
@@ -230,6 +242,8 @@ public class DateTime {
                 if (value >= 0) {
                     result.millis = value;
                     i+= 2;
+                } else {
+                    return null;
                 }
                 break;
             }
@@ -241,10 +255,14 @@ public class DateTime {
         char match = buff[index];
         int result = value[index] - '0';
         for (int i = 1; i < len; i++) {
-            if (index + i > buff.length || buff[index + i] != match) {
+            if (index + i >= buff.length || buff[index + i] != match) {
                 return -1;
             }
-            result = result * 10 + (value[index + i] - '0');
+            char c = value[index + i];
+            if (c < '0' || c > '9') {
+                return -1;
+            }
+            result = result * 10 + (c - '0');
         }
         return result;
     }
@@ -297,7 +315,7 @@ public class DateTime {
             buff[index + i] = (char) ('0' + (value % 10));
             value /= 10;
         }
-        return index + len;
+        return index + len - 1;
     }
 
 }

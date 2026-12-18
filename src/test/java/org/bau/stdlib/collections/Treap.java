@@ -20,124 +20,99 @@ public class Treap<K extends Comparable<K>, V> implements SortedMap<K, V> {
     }
 
     @Override
-    public void put(K key, V value) {
-        if (key == null) {
-            throw new NullPointerException("key must not be null");
-        }
-        root = insert(root, key, value);
-    }
-
-    @Override
     public V get(K key) {
-        Node<K, V> curr = root;
-        while (curr != null) {
-            int comp = key.compareTo(curr.key);
-            if (comp == 0) {
-                return curr.value;
+        Node<K, V> node = root;
+        while (node != null) {
+            int cmp = key.compareTo(node.key);
+            if (cmp == 0) {
+                return node.value;
             }
-            curr = (comp < 0) ? curr.left : curr.right;
+            node = cmp < 0 ? node.left : node.right;
         }
         return null;
     }
 
     @Override
     public K higherKey(K key) {
-        if (root == null) {
-            return null;
-        }
-        if (key == null) {
-            Node<K, V> n = root;
-            while (n.left != null) {
-                n = n.left;
-            }
-            return n.key;
-        }
-        Node<K, V> n = root;
-        Node<K, V> candidate = null;
-        while (n != null) {
-            int cmp = key.compareTo(n.key);
-            if (cmp < 0) {
-                candidate = n;
-                n = n.left;
+        Node<K, V> node = root, candidate = null;
+        while (node != null) {
+            if (key == null || key.compareTo(node.key) < 0) {
+                candidate = node;
+                node = node.left;
             } else {
-                n = n.right;
+                node = node.right;
             }
         }
         return candidate == null ? null : candidate.key;
     }
 
     @Override
-    public void remove(K key) {
+    public void put(K key, V value) {
         if (key == null) {
-            return;
+            throw new NullPointerException("key must not be null");
         }
-        root = delete(root, key);
+        root = put(root, key, value, false);
     }
 
-    private Node<K, V> insert(Node<K, V> node, K key, V value) {
+    @Override
+    public void remove(K key) {
+        if (key != null) {
+            root = put(root, key, null, true);
+        }
+    }
+
+    private Node<K, V> put(Node<K, V> node, K key, V value, boolean remove) {
         if (node == null) {
+            if (remove) {
+                return null;
+            }
             size++;
             return new Node<>(key, value, random.nextInt());
         }
-        int comp = key.compareTo(node.key);
-        if (comp == 0) {
+        int cmp = key.compareTo(node.key);
+        if (cmp < 0) {
+            node.left = put(node.left, key, value, remove);
+            if (!remove && node.left.priority > node.priority) {
+                return rotateRight(node);
+            }
+        } else if (cmp > 0) {
+            node.right = put(node.right, key, value, remove);
+            if (!remove && node.right.priority > node.priority) {
+                return rotateLeft(node);
+            }
+        } else if (remove) {
+            size--;
+            return merge(node.left, node.right);
+        } else {
             node.value = value;
-            return node;
-        } else if (comp < 0) {
-            node.left = insert(node.left, key, value);
-            if (node.left.priority > node.priority) {
-                node = rotateRight(node);
-            }
-        } else {
-            node.right = insert(node.right, key, value);
-            if (node.right.priority > node.priority) {
-                node = rotateLeft(node);
-            }
         }
         return node;
     }
 
-    private Node<K, V> delete(Node<K, V> node, K key) {
-        if (node == null) {
-            return null;
+    private Node<K, V> merge(Node<K, V> left, Node<K, V> right) {
+        if (left == null || right == null) {
+            return left == null ? right : left;
         }
-        int comp = key.compareTo(node.key);
-        if (comp < 0) {
-            node.left = delete(node.left, key);
-        } else if (comp > 0) {
-            node.right = delete(node.right, key);
-        } else {
-            if (node.left == null) {
-                size--;
-                return node.right;
-            }
-            if (node.right == null) {
-                size--;
-                return node.left;
-            }
-            if (node.left.priority > node.right.priority) {
-                node = rotateRight(node);
-                node.right = delete(node.right, key);
-            } else {
-                node = rotateLeft(node);
-                node.left = delete(node.left, key);
-            }
+        if (left.priority > right.priority) {
+            left.right = merge(left.right, right);
+            return left;
         }
-        return node;
+        right.left = merge(left, right.left);
+        return right;
     }
 
-    private Node<K, V> rotateRight(Node<K, V> y) {
-        Node<K, V> x = y.left;
-        y.left = x.right;
-        x.right = y;
-        return x;
+    private Node<K, V> rotateRight(Node<K, V> node) {
+        Node<K, V> left = node.left;
+        node.left = left.right;
+        left.right = node;
+        return left;
     }
 
-    private Node<K, V> rotateLeft(Node<K, V> x) {
-        Node<K, V> y = x.right;
-        x.right = y.left;
-        y.left = x;
-        return y;
+    private Node<K, V> rotateLeft(Node<K, V> node) {
+        Node<K, V> right = node.right;
+        node.right = right.left;
+        right.left = node;
+        return right;
     }
 
     private static final class Node<K, V> {

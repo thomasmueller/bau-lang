@@ -51,6 +51,9 @@ public class Csv {
     }
 
     public static Csv newReader(Reader input) throws IOException {
+        if (!input.markSupported()) {
+            input = new BufferedReader(input);
+        }
         input.mark(1);
         int bom = input.read();
         if (bom != 0xfeff) {
@@ -67,6 +70,7 @@ public class Csv {
         this.buffer = new char[BUFFER_SIZE * 2];
     }
 
+    // if all values are null, only a newline is written
     public void writeRow(String[] values) throws IOException {
         for (int i = 0; i < values.length; i++) {
             if (i > 0) {

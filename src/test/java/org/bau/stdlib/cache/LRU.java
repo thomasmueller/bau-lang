@@ -15,7 +15,7 @@ public class LRU<K, V> implements Cache<K, V> {
         head.prev = head;
     }
 
-    void setMaxSize(int maxSize) {
+    synchronized void setMaxSize(int maxSize) {
         this.maxSize = Math.max(1, maxSize);
         evictIfNeeded(this.maxSize);
     }
@@ -31,7 +31,7 @@ public class LRU<K, V> implements Cache<K, V> {
         return v.value;
     }
 
-    public void remove(K key) {
+    public synchronized void remove(K key) {
         Value<K, V> v = map.remove(key);
         if (v != null) {
             removeFromQueue(v);
@@ -40,6 +40,9 @@ public class LRU<K, V> implements Cache<K, V> {
 
     @Override
     public synchronized void put(K key, V value) {
+        if (key == null || value == null) {
+            return;
+        }
         Value<K, V> v = map.get(key);
         if (v != null) {
             v.value = value;

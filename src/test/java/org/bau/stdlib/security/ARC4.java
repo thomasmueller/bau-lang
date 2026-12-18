@@ -1,5 +1,7 @@
 package org.bau.stdlib.security;
 
+// known issues: this algorithm is known to be insecure
+// known issue: this class is not thread-safe
 public class ARC4 {
 
     private byte[] state = new byte[256];

@@ -18,7 +18,8 @@ public class ClockPro<K, V> implements Cache<K, V> {
     private int countHot;
 
     ClockPro(int maxSize) {
-        this.maxSize = Math.max(1, maxSize);
+        maxSize = Math.max(1, maxSize);
+        this.maxSize = maxSize;
         this.maxSizeCold = maxSize;
         this.maxSizeTest = maxSize * 2;
         handHot = new Value<>(null, null);
@@ -129,6 +130,9 @@ public class ClockPro<K, V> implements Cache<K, V> {
 
     @Override
     public void put(K key, V value) {
+        if (key == null || value == null) {
+            return;
+        }
         Value<K, V> val = map.get(key);
         if (val != null) {
             if (val.value != null) {

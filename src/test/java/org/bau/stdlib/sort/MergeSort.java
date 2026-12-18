@@ -8,6 +8,7 @@ import java.util.Comparator;
  * Stable.
  * Worst case: O(n * log(n)^2)
  * Memory: O(log(n))
+ * Security: secure for arrays of string, but , unless the input is randomized: https://news.ycombinator.com/item?id=50946046
  */
 public class MergeSort<T> {
 

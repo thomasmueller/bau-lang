@@ -9,6 +9,7 @@ import java.util.Comparator;
  * Not stable.
  * Worst case: O(n * log(n))
  * Memory: O(log(n))
+ * Security: insecure for arrays of strings, unless the input is randomized: https://news.ycombinator.com/item?id=50946046
  */
 public class IntroSort {
 

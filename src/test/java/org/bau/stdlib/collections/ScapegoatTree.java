@@ -6,26 +6,11 @@ import java.util.List;
 public class ScapegoatTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
 
     private static final int ALPHA = 66;
-
+    private static final double LOG_ALPHA = Math.log(100.0 / ALPHA);
     private Node<K, V> root;
     private int size;
     private int maxSize;
-
-    private static class Node<K, V> {
-        K key;
-        V value;
-        Node<K, V> left, right, parent;
-
-        Node(K key, V value, Node<K, V> parent) {
-            this.key = key;
-            this.value = value;
-            this.parent = parent;
-        }
-    }
-
-    public ScapegoatTree() {
-        clear();
-    }
+    private boolean unbalanced;
 
     @Override
     public int size() {
@@ -35,8 +20,38 @@ public class ScapegoatTree<K extends Comparable<K>, V> implements SortedMap<K, V
     @Override
     public void clear() {
         root = null;
-        size = 0;
-        maxSize = 0;
+        size = maxSize = 0;
+        unbalanced = false;
+    }
+
+    @Override
+    public V get(K key) {
+        Node<K, V> node = root;
+        while (node != null) {
+            int cmp = key.compareTo(node.key);
+            if (cmp == 0) {
+                return node.value;
+            }
+            node = cmp < 0 ? node.left : node.right;
+        }
+        return null;
+    }
+
+    @Override
+    public K higherKey(K key) {
+        Node<K, V> node = root, candidate = null;
+        while (node != null) {
+            if (key == null || key.compareTo(node.key) < 0) {
+                candidate = node;
+                node = node.left;
+            } else {
+                node = node.right;
+            }
+        }
+        if (candidate == null) {
+            return null;
+        }
+        return candidate.key;
     }
 
     @Override
@@ -44,186 +59,105 @@ public class ScapegoatTree<K extends Comparable<K>, V> implements SortedMap<K, V
         if (key == null) {
             throw new NullPointerException("key must not be null");
         }
-        if (root == null) {
-            root = new Node<>(key, value, null);
-            size = 1;
-            maxSize = 1;
-            return;
+        unbalanced = false;
+        root = insert(root, key, value, 0);
+    }
+
+    private Node<K, V> insert(Node<K, V> node, K key, V value, int depth) {
+        if (node == null) {
+            maxSize = Math.max(maxSize, ++size);
+            unbalanced = depth > (int) (Math.log(maxSize) / LOG_ALPHA);
+            return new Node<>(key, value);
         }
-        Node<K, V> curr = root;
-        Node<K, V> parent = null;
-        int depth = 0;
-        while (curr != null) {
-            parent = curr;
-            int cmp = key.compareTo(curr.key);
-            if (cmp == 0) {
-                curr.value = value; // replace
-                return;
-            } else if (cmp < 0) {
-                curr = curr.left;
-            } else {
-                curr = curr.right;
-            }
-            depth++;
-        }
-        Node<K, V> newNode = new Node<>(key, value, parent);
-        if (key.compareTo(parent.key) < 0) {
-            parent.left = newNode;
+        int cmp = key.compareTo(node.key);
+        if (cmp < 0) {
+            node.left = insert(node.left, key, value, depth + 1);
+        } else if (cmp > 0) {
+            node.right = insert(node.right, key, value, depth + 1);
         } else {
-            parent.right = newNode;
+            node.value = value;
         }
-
-        size++;
-        maxSize = Math.max(maxSize, size);
-        if (depth > logAlpha(maxSize)) {
-            Node<K, V> scapegoat = findScapegoat(newNode);
-            rebuildSubtree(scapegoat);
-        }
-    }
-
-    @Override
-    public V get(K key) {
-        Node<K, V> node = findNode(key);
-        return node == null ? null : node.value;
-    }
-
-    @Override
-    public K higherKey(K key) {
-        if (root == null) {
-            return null;
-        }
-        if (key == null) {
-            return minimum(root).key;
-        }
-        Node<K, V> curr = root;
-        Node<K, V> candidate = null;
-        while (curr != null) {
-            int cmp = key.compareTo(curr.key);
-
-            if (cmp < 0) {
-                candidate = curr;
-                curr = curr.left;
-            } else {
-                curr = curr.right;
+        if (unbalanced) {
+            int leftSize = size(node.left), rightSize = size(node.right);
+            if (Math.max(leftSize, rightSize) * 100L > ALPHA * (1L + leftSize + rightSize)) {
+                node = rebuildTree(node);
+                unbalanced = false;
             }
         }
-        return candidate == null ? null : candidate.key;
+        return node;
     }
 
     @Override
     public void remove(K key) {
-        Node<K, V> node = findNode(key);
-        if (node == null)
-            return;
-        deleteNode(node);
-        size--;
-        if (size * 100 < ALPHA * maxSize) {
+        root = delete(root, key);
+        if (size * 100L < ALPHA * (long) maxSize) {
             root = rebuildTree(root);
-            if (root != null)
-                root.parent = null;
             maxSize = size;
         }
     }
 
-    private Node<K, V> findNode(K key) {
-        Node<K, V> curr = root;
-        while (curr != null) {
-            int cmp = key.compareTo(curr.key);
-            if (cmp == 0)
-                return curr;
-            curr = (cmp < 0) ? curr.left : curr.right;
+    private Node<K, V> delete(Node<K, V> node, K key) {
+        if (node == null) {
+            return null;
         }
-        return null;
-    }
-
-    private void deleteNode(Node<K, V> node) {
-        if (node.left != null && node.right != null) {
-            // swap with successor
-            Node<K, V> succ = minimum(node.right);
-            node.key = succ.key;
-            node.value = succ.value;
-            node = succ;
-        }
-        Node<K, V> child = (node.left != null) ? node.left : node.right;
-        if (child != null) {
-            child.parent = node.parent;
-        }
-        if (node.parent == null) {
-            root = child;
-        } else if (node == node.parent.left) {
-            node.parent.left = child;
+        int cmp = key.compareTo(node.key);
+        if (cmp < 0) {
+            node.left = delete(node.left, key);
+        } else if (cmp > 0) {
+            node.right = delete(node.right, key);
         } else {
-            node.parent.right = child;
+            if (node.left == null || node.right == null) {
+                size--;
+                return node.left == null ? node.right : node.left;
+            }
+            Node<K, V> successor = node.right;
+            while (successor.left != null) {
+                successor = successor.left;
+            }
+            node.key = successor.key;
+            node.value = successor.value;
+            node.right = delete(node.right, successor.key);
         }
-    }
-
-    private Node<K, V> minimum(Node<K, V> node) {
-        while (node.left != null)
-            node = node.left;
         return node;
     }
 
-    private Node<K, V> findScapegoat(Node<K, V> node) {
-        Node<K, V> curr = node.parent;
-        while (curr != null) {
-            int leftSize = size(curr.left);
-            int rightSize = size(curr.right);
-            int total = leftSize + rightSize + 1;
-            if (leftSize * 100 > ALPHA * total || rightSize * 100 > ALPHA * total) {
-                return curr;
-            }
-            curr = curr.parent;
-        }
-        return null; // should not happen
-    }
-
     private int size(Node<K, V> node) {
-        if (node == null)
-            return 0;
-        return 1 + size(node.left) + size(node.right);
-    }
-
-    private void rebuildSubtree(Node<K, V> scapegoat) {
-        Node<K, V> parent = scapegoat.parent;
-        Node<K, V> rebuilt = rebuildTree(scapegoat);
-        if (parent == null) {
-            root = rebuilt;
-            rebuilt.parent = null;
-        } else if (parent.left == scapegoat) {
-            parent.left = rebuilt;
-            rebuilt.parent = parent;
-        } else {
-            parent.right = rebuilt;
-            rebuilt.parent = parent;
-        }
+        return node == null ? 0 : 1 + size(node.left) + size(node.right);
     }
 
     private Node<K, V> rebuildTree(Node<K, V> node) {
         List<Node<K, V>> nodes = new ArrayList<>();
         flatten(node, nodes);
-        return buildBalanced(nodes, 0, nodes.size() - 1, null);
+        return buildBalanced(nodes, 0, nodes.size());
     }
 
-    private void flatten(Node<K, V> node, List<Node<K, V>> out) {
-        if (node == null)
-            return;
-        flatten(node.left, out);
-        out.add(node);
-        flatten(node.right, out);
+    private void flatten(Node<K, V> node, List<Node<K, V>> nodes) {
+        if (node != null) {
+            flatten(node.left, nodes);
+            nodes.add(node);
+            flatten(node.right, nodes);
+        }
     }
 
-    private Node<K, V> buildBalanced(List<Node<K, V>> nodes, int lo, int hi, Node<K, V> parent) {
-        if (lo > hi)
+    private Node<K, V> buildBalanced(List<Node<K, V>> nodes, int lo, int hi) {
+        if (lo == hi) {
             return null;
+        }
         int mid = (lo + hi) >>> 1;
-        Node<K, V> root = nodes.get(mid);
-        root.parent = parent;
-        root.left = buildBalanced(nodes, lo, mid - 1, root);
-        root.right = buildBalanced(nodes, mid + 1, hi, root);
-        return root;
+        Node<K, V> node = nodes.get(mid);
+        node.left = buildBalanced(nodes, lo, mid);
+        node.right = buildBalanced(nodes, mid + 1, hi);
+        return node;
     }
 
-    private int logAlpha(int n) {
-        return (int) Math.floor(Math.log(n) / Math.log(1.0 / (ALPHA / 100.)));
+    private static class Node<K, V> {
+        K key;
+        V value;
+        Node<K, V> left, right;
+
+        Node(K key, V value) {
+            this.key = key;
+            this.value = value;
+        }
     }
 }

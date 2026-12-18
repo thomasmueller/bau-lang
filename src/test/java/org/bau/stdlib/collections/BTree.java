@@ -1,52 +1,27 @@
 package org.bau.stdlib.collections;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 
 public class BTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
 
     private static final int ROOT = 0;
     HashMap<Integer, Page<K, V>> pages = new HashMap<>();
-    private int maxPageSize = 10;
+    private int maxPageSize = 100;
     private int pageCount;
     private int size;
-
-    public int newPageId() {
-        return ++pageCount;
-    }
 
     BTree() {
         clear();
     }
 
-    void setMaxPageSize(int maxPageSize) {
-        this.maxPageSize = maxPageSize;
+    public int newPageId() {
+        return ++pageCount;
     }
 
-    @Override
-    public V get(K key) {
-        if (key == null) {
-            throw new IllegalArgumentException("key must not be null");
-        }
-        Page<K, V> root = pages.get(ROOT);
-        while (true) {
-            if (!root.isInnerNode()) {
-                int index = root.getKeyIndex(key);
-                if (index >= 0) {
-                    return root.getValue(index);
-                }
-                return null;
-            }
-            int index = root.getKeyIndex(key);
-            if (index < 0) {
-                index = -index - 2;
-            }
-            index++;
-            int pageId = root.getChild(index);
-            root = pages.get(pageId);
-            // continue with the new page
-        }
+    void setMaxPageSize(int maxPageSize) {
+        this.maxPageSize = Math.max(2, maxPageSize);
     }
 
     @Override
@@ -57,13 +32,35 @@ public class BTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
     @Override
     public void clear() {
         pages.clear();
-        pages.put(ROOT, new Page<K, V>(false)) ;
+        pages.put(ROOT, new Page<>(false));
         size = 0;
     }
 
     @Override
-    public void remove(K key) {
-        put(ROOT, key, null);
+    public V get(K key) {
+        if (key == null) {
+            throw new IllegalArgumentException("key must not be null");
+        }
+        Page<K, V> page = pages.get(ROOT);
+        while (page.innerNode) {
+            page = pages.get(page.children.get(childIndex(page, key)));
+        }
+        int index = page.getKeyIndex(key);
+        if (index < 0) {
+            return null;
+        }
+        return page.values.get(index);
+    }
+
+    private int childIndex(Page<K, V> page, K key) {
+        if (key == null) {
+            return 0;
+        }
+        int index = page.getKeyIndex(key);
+        if (index < 0) {
+            return -index - 1;
+        }
+        return index + 1;
     }
 
     @Override
@@ -71,193 +68,111 @@ public class BTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
         return higherKey(ROOT, key);
     }
 
-    private K higherKey(int pageName, K key) {
-        Page<K, V> page = pages.get(pageName);
-        if (!page.isInnerNode()) {
-            K nextKey = page.getNextKey(key);
-            if (nextKey != null) {
-                return nextKey;
-            }
-            return null;
+    private K higherKey(int pageId, K key) {
+        Page<K, V> page = pages.get(pageId);
+        if (!page.innerNode) {
+            return page.getNextKey(key);
         }
-        int index;
-        index = key == null ? -1 : page.getKeyIndex(key);
-        if (index < 0) {
-            index = -index - 2;
-        }
-        index++;
-        for (; index < page.children.size(); index++) {
-            int pageId = page.getChild(index);
-            K result = higherKey(pageId, key);
-            if (result != null) {
-                return result;
+        for (int i = childIndex(page, key); i < page.children.size(); i++) {
+            K next = higherKey(page.children.get(i), key);
+            if (next != null) {
+                return next;
             }
         }
         return null;
     }
 
-    /**
-     * Put a value.
-     * To remove an entry, the value needs to be null.
-     *
-     * @param key the key
-     * @param value the value
-     */
+    @Override
+    public void remove(K key) {
+        put(key, null);
+    }
+
+    /** A null value removes the key. */
+    @Override
     public void put(K key, V value) {
         if (key == null) {
             throw new NullPointerException();
         }
-        put(ROOT, key, value);
-    }
-
-    private void put(int rootPageId, K key, V value) {
-        int pageId = rootPageId;
-        Page<K, V> page = pages.get(pageId);
-        ArrayList<Integer> parents = new ArrayList<>();
-        K k = key;
-        while (true) {
-            int index = page.getKeyIndex(k);
-            if (!page.isInnerNode()) {
-                if (index >= 0) {
-                    if (value == null) {
-                        page.removeRecord(index);
-                        size--;
-                    } else {
-                        page.setValue(index, value);
-                    }
-                } else {
-                    // not found
-                    if (value == null) {
-                        // nothing to do
-                        return;
-                    }
-                    page.insertValue(-index - 1, k, value);
-                    size++;
-                }
-                break;
-            }
-            parents.add(pageId);
-            if (index < 0) {
-                index = -index - 2;
-            }
-            index++;
-            pageId = page.getChild(index);
-            page = pages.get(pageId);
-            // continue with the new page
-        }
-        pages.put(pageId, page);
-        splitOrMerge(pageId, page, parents);
-    }
-
-    private void splitOrMerge(int pageId, Page<K, V> page, ArrayList<Integer> parents) {
-        int size = page.keys.size();
-        if (size > maxPageSize && page.canSplit()) {
-            split(pageId, page, parents);
-        } else if (page.getEntryCount() == 0) {
-            merge(pageId, page, parents);
+        Page<K, V> root = pages.get(ROOT);
+        put(root, key, value);
+        if (root.keys.size() > maxPageSize) {
+            int pageId = newPageId();
+            pages.put(pageId, root);
+            root = new Page<>(true);
+            root.children.add(pageId);
+            split(root, 0);
+            pages.put(ROOT, root);
+        } else if (root.innerNode && root.keys.isEmpty()) {
+            pages.put(ROOT, pages.remove(root.children.get(0)));
         }
     }
 
-    private void merge(int pageId, Page<K, V> page, ArrayList<Integer> parents) {
-        if (page.getEntryCount() > 0) {
+    private void put(Page<K, V> page, K key, V value) {
+        if (page.innerNode) {
+            int index = childIndex(page, key);
+            Page<K, V> child = pages.get(page.children.get(index));
+            put(child, key, value);
+            if (child.keys.size() < maxPageSize / 2 && page.children.size() > 1) {
+                index = Math.max(0, index - 1);
+                merge(page, index);
+            }
+            if (pages.get(page.children.get(index)).keys.size() > maxPageSize) {
+                split(page, index);
+            }
             return;
         }
-        if (parents.isEmpty()) {
-            // root: ignore
-            return;
-        }
-        int parentPageId = parents.remove(parents.size() - 1);
-        Page<K, V> parent = pages.get(parentPageId);
-        for (int i = 0; i < parent.getEntryCount(); i++) {
-            int pf = parent.getChild(i);
-            if (pf == pageId) {
-                if (parent.getEntryCount() == 1) {
-                    parent = new Page<K, V>(false);
-                    if (parentPageId != ROOT) {
-                        int newParent = newPageId();
-                        pages.put(newParent, parent);
-                        updateChildPage(parents.get(parents.size() - 1), parentPageId, newParent);
-                        parentPageId = newParent;
-                    }
-                } else if (i == parent.getEntryCount() - 1) {
-                    // remove the last entry
-                    parent.removeKey(i - 1);
-                    parent.removeEntry(i);
-                } else {
-                    parent.removeKey(i);
-                    parent.removeEntry(i);
-                }
-                pages.put(parentPageId, parent);
-                merge(parentPageId, parent, parents);
-                break;
+        int index = page.getKeyIndex(key);
+        if (index >= 0) {
+            if (value == null) {
+                page.keys.remove(index);
+                page.values.remove(index);
+                size--;
+            } else {
+                page.values.set(index, value);
             }
+        } else if (value != null) {
+            page.keys.add(-index - 1, key);
+            page.values.add(-index - 1, value);
+            size++;
         }
     }
 
-    private void updateChildPage(int pageId, int oldChild, int newChild) {
-        Page<K, V> page = pages.get(pageId);
-        for (int i = 0; i < page.getEntryCount(); i++) {
-            if (page.getChild(i) == oldChild) {
-                page.setChild(i, newChild);
-                pages.put(pageId, page);
-                return;
-            }
+    private void merge(Page<K, V> parent, int index) {
+        Page<K, V> left = pages.get(parent.children.get(index));
+        Page<K, V> right = pages.remove(parent.children.remove(index + 1));
+        K sentinel = parent.keys.remove(index);
+        if (left.innerNode) {
+            left.keys.add(sentinel);
         }
+        left.keys.addAll(right.keys);
+        left.values.addAll(right.values);
+        left.children.addAll(right.children);
     }
 
-    private void split(int pageId, Page<K, V> page, ArrayList<Integer> parents) {
-        List<K> keys = new ArrayList<>(page.getKeys());
-        int parentPageId, newPageId1, newPageId2;
-        Page<K, V> parentPage, newPage1, newPage2;
-        boolean isInternalNode = page.isInnerNode();
-        if (parents.isEmpty()) {
-            // new root
-            parentPageId = pageId;
-            parentPage = new Page<K, V>(true);
-            newPageId1 = newPageId();
-            parentPage.addChild(0, null, newPageId1);
-        } else {
-            parentPageId = parents.remove(parents.size() - 1);
-            parentPage = pages.get(parentPageId);
-            newPageId1 = pageId;
+    private void split(Page<K, V> parent, int index) {
+        Page<K, V> left = pages.get(parent.children.get(index));
+        Page<K, V> right = new Page<>(left.innerNode);
+        int middle = left.keys.size() / 2;
+        K sentinel = left.keys.get(middle);
+        int from = middle;
+        if (left.innerNode) {
+            from += 1;
         }
-        newPage1 = new Page<K, V>(isInternalNode);
-        newPageId2 = newPageId();
-        newPage2 = new Page<K, V>(isInternalNode);
-        int sentinelIndex = keys.size() / 2;
-        K sentinel = keys.get(sentinelIndex);
-        if (!isInternalNode) {
-            // leaf
-            for (int i = 0; i < keys.size() / 2; i++) {
-                K k = keys.get(i);
-                V v = page.getValue(i);
-                newPage1.appendValue(k, v);
-            }
-            for (int i = keys.size() / 2; i < keys.size(); i++) {
-                K k = keys.get(i);
-                V v = page.getValue(i);
-                newPage2.appendValue(k, v);
-            }
+        right.keys.addAll(left.keys.subList(from, left.keys.size()));
+        left.keys.subList(middle, left.keys.size()).clear();
+        if (left.innerNode) {
+            right.children.addAll(left.children.subList(from, left.children.size()));
+            left.children.subList(from, left.children.size()).clear();
         } else {
-            // inner node
-            newPage1.addChild(0, null, page.getChild(0));
-            for (int i = 1; i <= keys.size() / 2; i++) {
-                K p = keys.get(i - 1);
-                newPage1.appendChild(p, page.getChild(i));
-            }
-            newPage2.addChild(0, null, page.getChild(keys.size() / 2 + 1));
-            for (int i = keys.size() / 2 + 2; i <= keys.size(); i++) {
-                K p = keys.get(i - 1);
-                newPage2.appendChild(p, page.getChild(i));
-            }
+            right.values.addAll(left.values.subList(middle, left.values.size()));
+            left.values.subList(middle, left.values.size()).clear();
         }
-        // insert sentinel into parent
-        int index = parentPage.getKeyIndex(sentinel);
-        parentPage.addChild(-index, sentinel, newPageId2);
-        pages.put(newPageId1, newPage1);
-        pages.put(newPageId2, newPage2);
-        pages.put(parentPageId, parentPage);
-        splitOrMerge(parentPageId, parentPage, parents);
+        int pageId = newPageId();
+        pages.put(pageId, right);
+        if (index + 1 > 0) {
+            parent.keys.add(index, sentinel);
+        }
+        parent.children.add(index + 1, pageId);
     }
 
     public static class Page<K extends Comparable<K>, V> {
@@ -268,134 +183,27 @@ public class BTree<K extends Comparable<K>, V> implements SortedMap<K, V> {
 
         Page(boolean innerNode) {
             this.innerNode = innerNode;
-            if (innerNode) {
-                children = new ArrayList<>();
-            } else {
-                values = new ArrayList<>();
-            }
-        }
-
-        public void addChild(int index, K childKey, int newChildId) {
-            if (index > 0) {
-                keys.add(index - 1, childKey);
-            }
-            children.add(index, newChildId);
-        }
-
-        public void setValue(int index, V value) {
-            values.set(index, value);
-        }
-
-        public void setChild(int index, int child) {
-            children.set(index, child);
-        }
-
-        public void removeRecord(int index) {
-            keys.remove(index);
-            if (innerNode) {
-                children.remove(index);
-            } else {
-                values.remove(index);
-            }
-        }
-
-        public void appendValue(K k, V v) {
-            keys.add(k);
-            values.add(v);
-        }
-
-        public void appendChild(K k, int child) {
-            keys.add(k);
-            children.add(child);
-        }
-
-        public void insertValue(int index, K key, V value) {
-            keys.add(index, key);
-            values.add(index, value);
-        }
-
-        public boolean canSplit() {
-            if (innerNode) {
-                return keys.size() > 2;
-            } else {
-                return keys.size() > 1;
-            }
-        }
-
-        public List<K> getKeys() {
-            return keys;
         }
 
         public int getKeyIndex(K key) {
-            if (keys.isEmpty()) {
-                return -1;
-            }
-            return binarySearch(keys, key, 0, keys.size() - 1);
-        }
-
-        private static <K extends Comparable<K>> int binarySearch(ArrayList<K> list, K key, int low, int high) {
-            int x = (low + high) >>> 1;
-            while (low <= high) {
-                K midVal = list.get(x);
-                int comp = key.compareTo(midVal);
-                if (comp > 0) {
-                    low = x + 1;
-                } else if (comp < 0) {
-                    high = x - 1;
-                } else {
-                    return x;
-                }
-                x = (low + high) >>> 1;
-            }
-            return -(low + 1);
-        }
-
-        public V getValue(int index) {
-            return values.get(index);
-        }
-
-        public int getChild(int index) {
-            return children.get(index);
+            return Collections.binarySearch(keys, key);
         }
 
         public K getNextKey(K largerThan) {
-            int index;
-            if (largerThan == null) {
-                index = 0;
-            } else {
+            int index = -1;
+            if (largerThan != null) {
                 index = getKeyIndex(largerThan);
-                if (index < 0) {
-                    index = -index - 1;
-                } else {
-                    index++;
-                }
             }
-            if (index < 0 || index >= keys.size()) {
-                return null;
-            }
-            return keys.get(index);
-        }
-
-        public void removeKey(int index) {
-            keys.remove(index);
-        }
-
-        public void removeEntry(int index) {
-            if (innerNode) {
-                children.remove(index);
+            if (index < 0) {
+                index = -index - 1;
             } else {
-                values.remove(index);
+                index += 1;
             }
-        }
-
-        public boolean isInnerNode() {
-            return innerNode;
-        }
-
-        public int getEntryCount() {
-            return Math.max(values.size(), children.size());
+            if (index < keys.size()) {
+                return keys.get(index);
+            }
+            return null;
         }
 
     }
-
 }

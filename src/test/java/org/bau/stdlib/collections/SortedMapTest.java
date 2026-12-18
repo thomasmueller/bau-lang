@@ -228,35 +228,35 @@ public class SortedMapTest {
 
         // Profiler prof = new Profiler().startCollecting();
 
-        // time: 269 ms 317012287
+        // time: 278 ms 317012287
         // ConcurrentSkipListMap<Integer, Long> map = new ConcurrentSkipListMap<>();
 
-        // time: 273 ms 317012287
-        // SkipList<Integer, Long> map = new SkipList<>();
-
-        // time: 226 ms 317012287, 208 lines
-        // SkipList2<Integer, Long> map = new SkipList2<>();
-
-        // time: 239 ms 317012287, 263 lines
-        // SkipList3<Integer, Long> map = new SkipList3<>();
-
-        // time: 167 ms 317012287
+        // time: 173 ms 317012287
         // TreeMap<Integer, Long> map = new TreeMap<>();
 
-        // time: 171 ms 317012287, 302 lines
+        // time: 185 ms 317012287, 159 lines
         // AVLTree<Integer, Long> map = new AVLTree<>();
 
-        // time: 188 ms 317012287, 229 lines
-        // ScapegoatTree<Integer, Long> map = new ScapegoatTree<>();
-
-        // time: 218 ms 317012287, 156 lines
-        // Treap<Integer, Long> map = new Treap<>();
-
-        // time: 274 ms 317012287, 400 lines
+        // time: 189 ms 317012287, 209 lines
         BTree<Integer, Long> map = new BTree<>();
 
-        // time: 373 ms 317012287, 168 lines
+        // time: 200 ms 317012287, 163 lines
+        // ScapegoatTree<Integer, Long> map = new ScapegoatTree<>();
+
+        // time: 392 ms 317012287, 160 lines
         // SplayTree<Integer, Long> map = new SplayTree<>();
+
+        // time: 296 ms 317012287, 168 lines
+        // SkipList<Integer, Long> map = new SkipList<>();
+
+        // time: 251 ms 317012287, 208 lines
+        // SkipList2<Integer, Long> map = new SkipList2<>();
+
+        // time: 259 ms 317012287, 263 lines
+        // SkipList3<Integer, Long> map = new SkipList3<>();
+
+        // time: 235 ms 317012287, 131 lines
+        // Treap<Integer, Long> map = new Treap<>();
 
         for (int i = 0; i < 1_000_000; i++) {
             int key = random.nextInt(1_000_000);

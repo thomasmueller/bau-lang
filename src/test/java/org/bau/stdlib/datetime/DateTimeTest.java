@@ -130,11 +130,22 @@ public class DateTimeTest {
                         "year: YYYY, month: MM, day: DD, hours: hh, minutes: mm, seconds: ss, millis: fff"));
         assertEquals("01", DateTime.formatDateTime(info, "YY"));
         assertEquals("2001", DateTime.formatDateTime(info, "YYYY"));
+        assertEquals("20011231235936123", DateTime.formatDateTime(info, "YYYYMMDDhhmmssfff"));
     }
 
     @Test
     public void parseDateTime() {
         DateTimeInfo info = DateTime.parseDateTime("2001-12-31T23:59:36.123", "YYYY-MM-DDThh:mm:ss.fff");
+        assertEquals(2001, info.year);
+        assertEquals(12, info.month);
+        assertEquals(31, info.day);
+        assertEquals(23, info.hour);
+        assertEquals(59, info.minute);
+        assertEquals(36, info.second);
+        assertEquals(123, info.millis);
+        info = DateTime.parseDateTime("26", "YY");
+        assertEquals(2026, info.year);
+        info = DateTime.parseDateTime("20011231235936123", "YYYYMMDDhhmmssfff");
         assertEquals(2001, info.year);
         assertEquals(12, info.month);
         assertEquals(31, info.day);
@@ -150,6 +161,9 @@ public class DateTimeTest {
         assertEquals(59, info.minute);
         assertEquals(36, info.second);
         assertEquals(0, info.millis);
+        // invalid
+        info = DateTime.parseDateTime("2x", "YY");
+        assertTrue(info == null);
     }
 
     @Test
