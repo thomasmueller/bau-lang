@@ -324,9 +324,10 @@ public class QrCode {
             int align = version / 7 + 1;
             // alignment patterns
             result -= 25 * align * align + 40 * (align - 1);
-            if (version >= 7)
+            if (version >= 7) {
                 // version
                 result -= 36;
+            }
         }
         return result;
     }

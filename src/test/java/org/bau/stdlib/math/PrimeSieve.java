@@ -47,8 +47,9 @@ public class PrimeSieve {
     }
 
     static int countTrailingZeros(long n) {
-        if (n == 0)
+        if (n == 0) {
             return 64;
+        }
         return Long.numberOfTrailingZeros(n);
     }
 

@@ -13,8 +13,9 @@ public class Consensus {
         int n = 1_000_000 / 128 * 128;
         Random random = new Random();
         long[] keys = new long[n];
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++) {
             keys[i] = random.nextLong();
+        }
         long[][] chunks = partitionIntoChunks(keys, 128);
         Node[] chunkMPHFs = new Node[chunks.length];
         AtomicInteger sequence = new AtomicInteger();
@@ -44,8 +45,9 @@ public class Consensus {
     public static void mainSmall(String[] args) {
         Random rand = new Random();
         long[] keys = new long[128];
-        for (int i = 0; i < 128; i++)
+        for (int i = 0; i < 128; i++) {
             keys[i] = rand.nextLong();
+        }
         Node root = build(keys, 4, 0, new AtomicInteger());
         if (root == null) {
             throw new IllegalStateException();
@@ -70,8 +72,9 @@ public class Consensus {
             hashes[i] = hash(keys[i], seed);
         }
         Integer[] indices = new Integer[n];
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++) {
             indices[i] = i;
+        }
         Arrays.sort(indices, (a, b) -> Long.compare(hashes[a], hashes[b]));
         int offset = 0;
         for (int i = 0; i < numChunks; i++) {
@@ -88,8 +91,9 @@ public class Consensus {
     private static int findChunkId(long key, long[][] chunks) {
         for (int i = 0; i < chunks.length; i++) {
             for (long k : chunks[i]) {
-                if (k == key)
+                if (k == key) {
                     return i;
+                }
             }
         }
         return -1;
@@ -165,8 +169,9 @@ public class Consensus {
                         break;
                     }
                 }
-                if (allChildrenOk)
+                if (allChildrenOk) {
                     return node;
+                }
             }
         }
         return null;

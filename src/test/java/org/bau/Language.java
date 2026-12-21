@@ -10,6 +10,95 @@ Gradually typed (Julia, Mojo, Dart, Haxe)
 Statically Typed (C, Java)
 Statically Typed with type inferrence (C, Java)
 
+------------------
+
+Path
+
+- Path.ofAbsolute('/test/abc')
+- Path.currentWorkingDir()
+- Path.homeDir()
+- Path.ofRelative('abc.txt')
+- Path.ofRelative('../abc.txt')
+- Path.of('foo', 'some/path', 'bar') => foo/some/path/bar
+
+ignore additional slashes and '.'
+retain leading double slashes
+symlink support
+tty support (stdin / stdout)
+
+- create a "path" from the file system (concrete file or directory)
+- create a "path" object using Path.of (abstract)
+
+
+- isAbsolute
+- isRelative
+- isDir, isFile, exists, isMount, isSymLink, isBlockDevice, isSocket, isFifo, is..
+- info (return all metadata)
+- open
+- readText, writeText
+- readBytes, writeBytes
+- size
+- iterateDir
+- touch
+- setSize
+- makeDir
+- makeSymlink
+- makeHardlink
+- copy
+- rename
+- move
+- remove
+- owner, group, chmod
+
+- join (string or path)
+- matches => like regex, but only *
+- asURI
+
+- Uri: file:///etc/hosts
+
+
+
+------------------
+
+ULEB128
+SLEB128
+void encode(uint64_t n, uint8_t *out, size_t *len) {
+    *len = 0;
+    do {
+        uint8_t b = n & 0x7f;
+        n >>= 7;
+        out[(*len)++] = b | (n ? 0x80 : 0);
+    } while (n);
+}
+
+-------------------
+
+Stdlib todo:
+- filesystem and path (directory listing / walking, path join & normalization,
+  metadata, create, remove, rename, copy, temp files, permissions, atomic things
+- env-variable access, working dir, processes creation etc, redirect stdin / out,
+  pipes, wait, exit status
+- glob matching
+- IO: reading, writing, streaming, memory mapped files, error handling,
+  integer and float encoding / decoding from byte arrays, varint
+- networking: sockets, addresses, DNS, TCP/UDP, HTTP, URL, URI, HTTPS
+- concurrency: threads, atomics, mutex, blocking queues, channels
+- authenticated encryption, HMAC, key derivation, OS-entropy
+- deflate / gzip
+- command line options parser, config reading
+- logging
+- PNG, WAV/PCM, JPEG
+- graph: union-find, graph traversal, topological sorting, shortest paths,
+  vectors/matrices, basic linear solving, FFT
+- unicode normalization, case folding, char properties
+- instant/duration arithmetic, explicit UTC offsets, ISO-8601/RFC-3339 parsing/formatting
+- worldwide timezone database
+
+----------
+
+https://miniaud.io/
+
+
 ideas for weak references:
 https://langdev.stackexchange.com/questions/1351/approaches-for-implementing-weak-references/4091#4091
 

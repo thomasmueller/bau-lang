@@ -64,12 +64,13 @@ public class PDFBuilder {
         double tx = x;
         if (align != -1 && width != -1) {
             double tw = measureText(str, fontSize);
-            if (align == 0)
+            if (align == 0) {
                 tx += (width - tw) / 2;
-            if (align == 1)
+            }
+            if (align == 1) {
                 tx += (width - tw);
+            }
         }
-
         buff.append("BT\n" +
                 "/F1 " + fontSize + " Tf\n");
         buff.append((int) tx + " " + (int) y + " Td\n");
